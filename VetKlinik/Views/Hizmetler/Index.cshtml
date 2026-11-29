@@ -1,0 +1,59 @@
+@model IEnumerable<VetKlinik.Models.Entities.Hizmet>
+@{
+    ViewData["Title"] = "Hizmetler";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Hizmetler</h1>
+    @if (User.IsInRole("Admin"))
+    {
+        <a asp-action="Create" class="btn btn-primary">+ Yeni Hizmet</a>
+    }
+</div>
+
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success">@mesaj</div>
+}
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger">@hata</div>
+}
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Henüz tanımlı hizmet yok.</p>
+}
+else
+{
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>@Html.DisplayNameFor(m => m.Ad)</th>
+                <th>@Html.DisplayNameFor(m => m.Aciklama)</th>
+                <th class="text-end">@Html.DisplayNameFor(m => m.SureDakika)</th>
+                <th class="text-end">@Html.DisplayNameFor(m => m.Ucret)</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var h in Model)
+            {
+                <tr>
+                    <td>@h.Ad</td>
+                    <td class="text-muted">@h.Aciklama</td>
+                    <td class="text-end">@h.SureDakika dk</td>
+                    <td class="text-end">@h.Ucret.ToString("N2") ₺</td>
+                    <td class="text-end text-nowrap">
+                        <a asp-action="Details" asp-route-id="@h.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <a asp-action="Edit" asp-route-id="@h.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                            <a asp-action="Delete" asp-route-id="@h.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

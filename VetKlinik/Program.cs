@@ -1,4 +1,6 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
 
@@ -11,6 +13,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
 builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = true)
+    .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
 builder.Services.AddControllersWithViews();
 
@@ -29,6 +32,23 @@ else
 }
 
 app.UseHttpsRedirection();
+
+// Türkçe kültür kullanılır; ancak ondalık ayırıcı nokta yapılır. Böylece <input type="number">
+// ve jQuery Validation ile gelen "750.50" gibi değerler doğru okunur.
+var kultur = (CultureInfo)CultureInfo.GetCultureInfo("tr-TR").Clone();
+kultur.NumberFormat.NumberDecimalSeparator = ".";
+kultur.NumberFormat.NumberGroupSeparator = ",";
+kultur.NumberFormat.CurrencyDecimalSeparator = ".";
+kultur.NumberFormat.CurrencyGroupSeparator = ",";
+var lokalizasyon = new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(kultur),
+    SupportedCultures = [kultur],
+    SupportedUICultures = [kultur]
+};
+lokalizasyon.RequestCultureProviders.Clear();
+app.UseRequestLocalization(lokalizasyon);
+
 app.UseRouting();
 
 app.UseAuthorization();

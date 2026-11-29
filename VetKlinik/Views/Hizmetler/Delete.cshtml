@@ -1,0 +1,36 @@
+@model VetKlinik.Models.Entities.Hizmet
+@{
+    ViewData["Title"] = "Hizmeti Sil";
+    var randevuSayisi = (int)(ViewBag.RandevuSayisi ?? 0);
+}
+
+<h1 class="h3">Hizmeti Sil</h1>
+
+@if (randevuSayisi > 0)
+{
+    <div class="alert alert-warning">
+        Bu hizmete ait @randevuSayisi randevu olduğu için silinemez.
+    </div>
+}
+else
+{
+    <p>Aşağıdaki hizmeti silmek istediğinize emin misiniz?</p>
+}
+
+<dl class="row">
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Ad)</dt>
+    <dd class="col-sm-9">@Model.Ad</dd>
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.SureDakika)</dt>
+    <dd class="col-sm-9">@Model.SureDakika dk</dd>
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Ucret)</dt>
+    <dd class="col-sm-9">@Model.Ucret.ToString("N2") ₺</dd>
+</dl>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    @if (randevuSayisi == 0)
+    {
+        <button type="submit" class="btn btn-danger">Sil</button>
+    }
+    <a asp-action="Index" class="btn btn-secondary">İptal</a>
+</form>

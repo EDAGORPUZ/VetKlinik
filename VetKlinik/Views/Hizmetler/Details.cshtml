@@ -1,0 +1,35 @@
+@model VetKlinik.Models.Entities.Hizmet
+@{
+    ViewData["Title"] = Model.Ad;
+}
+
+<h1 class="h3">@Model.Ad</h1>
+
+<dl class="row mt-3">
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Aciklama)</dt>
+    <dd class="col-sm-9">@(Model.Aciklama ?? "-")</dd>
+
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.SureDakika)</dt>
+    <dd class="col-sm-9">@Model.SureDakika dk</dd>
+
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Ucret)</dt>
+    <dd class="col-sm-9">@Model.Ucret.ToString("N2") ₺</dd>
+
+    <dt class="col-sm-3">Bu hizmeti veren hekimler</dt>
+    <dd class="col-sm-9">
+        @if (Model.Veterinerler.Any())
+        {
+            @string.Join(", ", Model.Veterinerler.Select(v => $"{v.Ad} {v.Soyad}"))
+        }
+        else
+        {
+            <span class="text-muted">Henüz atanmış hekim yok.</span>
+        }
+    </dd>
+</dl>
+
+<a asp-action="Index" class="btn btn-secondary">Listeye Dön</a>
+@if (User.IsInRole("Admin"))
+{
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
+}
