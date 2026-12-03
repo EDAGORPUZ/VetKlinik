@@ -1,0 +1,62 @@
+@model IEnumerable<VetKlinik.Models.Entities.Veteriner>
+@{
+    ViewData["Title"] = "Veteriner Hekimler";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Veteriner Hekimler</h1>
+    @if (User.IsInRole(Roller.Admin))
+    {
+        <a asp-action="Create" class="btn btn-primary">+ Yeni Veteriner</a>
+    }
+</div>
+
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success">@mesaj</div>
+}
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger">@hata</div>
+}
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Henüz tanımlı veteriner yok.</p>
+}
+else
+{
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Ad Soyad</th>
+                <th>Uzmanlık Alanları</th>
+                <th>Verebildiği Hizmetler</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var v in Model)
+            {
+                <tr>
+                    <td>@v.AdSoyad</td>
+                    <td>
+                        @foreach (var u in v.Uzmanliklar.OrderBy(u => u.Ad))
+                        {
+                            <span class="badge bg-info text-dark">@u.Ad</span>
+                        }
+                    </td>
+                    <td class="text-muted small">@string.Join(", ", v.Hizmetler.OrderBy(h => h.Ad).Select(h => h.Ad))</td>
+                    <td class="text-end text-nowrap">
+                        <a asp-action="Details" asp-route-id="@v.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
+                        @if (User.IsInRole(Roller.Admin))
+                        {
+                            <a asp-action="Edit" asp-route-id="@v.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                            <a asp-action="Delete" asp-route-id="@v.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

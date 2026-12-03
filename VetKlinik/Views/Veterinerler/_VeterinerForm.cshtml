@@ -1,0 +1,75 @@
+@model VetKlinik.Models.ViewModels.VeterinerFormModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Ad" class="form-label"></label>
+        <input asp-for="Ad" class="form-control" />
+        <span asp-validation-for="Ad" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Soyad" class="form-label"></label>
+        <input asp-for="Soyad" class="form-control" />
+        <span asp-validation-for="Soyad" class="text-danger"></span>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Telefon" class="form-label"></label>
+    <input asp-for="Telefon" class="form-control" placeholder="05xx xxx xx xx" />
+    <span asp-validation-for="Telefon" class="text-danger"></span>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label class="form-label fw-semibold">@Html.DisplayNameFor(m => m.SeciliUzmanlikIdleri)</label>
+        @foreach (var s in Model.UzmanlikSecenekleri)
+        {
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="SeciliUzmanlikIdleri"
+                       value="@s.Value" id="uzmanlik-@s.Value" checked="@s.Selected" />
+                <label class="form-check-label" for="uzmanlik-@s.Value">@s.Text</label>
+            </div>
+        }
+    </div>
+    <div class="col-md-6 mb-3">
+        <label class="form-label fw-semibold">@Html.DisplayNameFor(m => m.SeciliHizmetIdleri)</label>
+        @foreach (var s in Model.HizmetSecenekleri)
+        {
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="SeciliHizmetIdleri"
+                       value="@s.Value" id="hizmet-@s.Value" checked="@s.Selected" />
+                <label class="form-check-label" for="hizmet-@s.Value">@s.Text</label>
+            </div>
+        }
+    </div>
+</div>
+
+<fieldset class="border rounded p-3 mb-3">
+    <legend class="fs-6 fw-semibold w-auto px-1 mb-0">Giriş Hesabı</legend>
+    @if (Model.MevcutHesapEposta is not null)
+    {
+        <p class="mb-0">
+            Hekim sisteme <strong>@Model.MevcutHesapEposta</strong> hesabıyla giriş yapıyor.
+        </p>
+    }
+    else
+    {
+        <p class="text-muted small">
+            İsteğe bağlı. Hesap açılırsa hekim giriş yapıp kendi randevularını onaylayabilir ve muayene notu girebilir.
+        </p>
+        <div class="row">
+            <div class="col-md-6 mb-2">
+                <label asp-for="Eposta" class="form-label"></label>
+                <input asp-for="Eposta" class="form-control" autocomplete="off" />
+                <span asp-validation-for="Eposta" class="text-danger"></span>
+            </div>
+            <div class="col-md-6 mb-2">
+                <label asp-for="Sifre" class="form-label"></label>
+                <input asp-for="Sifre" class="form-control" autocomplete="new-password" />
+                <span asp-validation-for="Sifre" class="text-danger"></span>
+            </div>
+        </div>
+    }
+</fieldset>

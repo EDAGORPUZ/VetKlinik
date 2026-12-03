@@ -1,0 +1,136 @@
+@using VetKlinik.Controllers
+@using VetKlinik.Models.Entities
+@model Veteriner
+@{
+    ViewData["Title"] = Model.AdSoyad;
+    var admin = User.IsInRole(Roller.Admin);
+    // Pazartesi ilk gün olacak şekilde sırala
+    var saatler = Model.MusaitlikSaatleri
+        .OrderBy(m => ((int)m.Gun + 6) % 7)
+        .ThenBy(m => m.BaslangicSaati)
+        .ToList();
+    var gunler = Enum.GetValues<DayOfWeek>().OrderBy(g => ((int)g + 6) % 7);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">@Model.AdSoyad</h1>
+    <div>
+        @if (admin)
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary">Düzenle</a>
+        }
+        <a asp-action="Index" class="btn btn-secondary">Listeye Dön</a>
+    </div>
+</div>
+
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success">@mesaj</div>
+}
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger">@hata</div>
+}
+
+<div class="row">
+    <div class="col-lg-6 mb-4">
+        <dl class="row">
+            <dt class="col-sm-4">Telefon</dt>
+            <dd class="col-sm-8">@(Model.Telefon ?? "-")</dd>
+
+            <dt class="col-sm-4">Uzmanlık Alanları</dt>
+            <dd class="col-sm-8">
+                @if (Model.Uzmanliklar.Count == 0)
+                {
+                    <span class="text-muted">-</span>
+                }
+                @foreach (var u in Model.Uzmanliklar.OrderBy(u => u.Ad))
+                {
+                    <span class="badge bg-info text-dark">@u.Ad</span>
+                }
+            </dd>
+
+            <dt class="col-sm-4">Hizmetler</dt>
+            <dd class="col-sm-8">
+                @if (Model.Hizmetler.Count == 0)
+                {
+                    <span class="text-muted">-</span>
+                }
+                else
+                {
+                    <ul class="list-unstyled mb-0">
+                        @foreach (var h in Model.Hizmetler.OrderBy(h => h.Ad))
+                        {
+                            <li>@h.Ad <span class="text-muted small">(@h.SureDakika dk)</span></li>
+                        }
+                    </ul>
+                }
+            </dd>
+
+            @if (admin)
+            {
+                <dt class="col-sm-4">Giriş Hesabı</dt>
+                <dd class="col-sm-8">@(Model.Kullanici?.Email ?? "Yok")</dd>
+            }
+        </dl>
+    </div>
+
+    <div class="col-lg-6 mb-4">
+        <h2 class="h5">Müsaitlik Saatleri</h2>
+        <p class="text-muted small">Hayvan sahipleri yalnızca bu aralıklara randevu alabilir.</p>
+
+        @if (saatler.Count == 0)
+        {
+            <p class="text-muted">Henüz müsaitlik saati tanımlanmamış.</p>
+        }
+        else
+        {
+            <table class="table table-sm align-middle">
+                <tbody>
+                    @foreach (var s in saatler)
+                    {
+                        <tr>
+                            <td>@VeterinerlerController.GunAdi(s.Gun)</td>
+                            <td>@s.BaslangicSaati.ToString("HH:mm") - @s.BitisSaati.ToString("HH:mm")</td>
+                            @if (admin)
+                            {
+                                <td class="text-end">
+                                    <form asp-action="MusaitlikSil" asp-route-id="@s.Id" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                    </form>
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+
+        @if (admin)
+        {
+            <form asp-action="MusaitlikEkle" method="post" class="row g-2 align-items-end">
+                <input type="hidden" name="VeterinerId" value="@Model.Id" />
+                <div class="col-sm-4">
+                    <label class="form-label small" for="Gun">Gün</label>
+                    <select name="Gun" id="Gun" class="form-select">
+                        @foreach (var g in gunler)
+                        {
+                            <option value="@((int)g)">@VeterinerlerController.GunAdi(g)</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-sm-3">
+                    <label class="form-label small" for="BaslangicSaati">Başlangıç</label>
+                    <input type="time" name="BaslangicSaati" id="BaslangicSaati" class="form-control" value="09:00" required />
+                </div>
+                <div class="col-sm-3">
+                    <label class="form-label small" for="BitisSaati">Bitiş</label>
+                    <input type="time" name="BitisSaati" id="BitisSaati" class="form-control" value="17:00" required />
+                </div>
+                <div class="col-sm-2">
+                    <button type="submit" class="btn btn-primary w-100">Ekle</button>
+                </div>
+            </form>
+        }
+    </div>
+</div>

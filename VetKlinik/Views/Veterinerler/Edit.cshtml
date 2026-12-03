@@ -1,0 +1,21 @@
+@model VetKlinik.Models.ViewModels.VeterinerFormModel
+@{
+    ViewData["Title"] = "Veteriner Düzenle";
+}
+
+<h1 class="h3">Veteriner Düzenle</h1>
+
+<div class="row">
+    <div class="col-lg-8">
+        <form asp-action="Edit" method="post">
+            <input type="hidden" asp-for="Id" />
+            <partial name="_VeterinerForm" model="Model" />
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-secondary">İptal</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

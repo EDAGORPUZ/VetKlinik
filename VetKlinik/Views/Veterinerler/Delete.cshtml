@@ -1,0 +1,40 @@
+@model VetKlinik.Models.Entities.Veteriner
+@{
+    ViewData["Title"] = "Veterineri Sil";
+    var randevuSayisi = (int)(ViewBag.RandevuSayisi ?? 0);
+}
+
+<h1 class="h3">Veterineri Sil</h1>
+
+@if (randevuSayisi > 0)
+{
+    <div class="alert alert-warning">
+        Bu hekim adına @randevuSayisi randevu olduğu için silinemez.
+    </div>
+}
+else
+{
+    <p>Aşağıdaki hekimi silmek istediğinize emin misiniz?</p>
+    @if (Model.Kullanici is not null)
+    {
+        <div class="alert alert-info">
+            Hekimin <strong>@Model.Kullanici.Email</strong> giriş hesabı da silinecek.
+        </div>
+    }
+}
+
+<dl class="row">
+    <dt class="col-sm-3">Ad Soyad</dt>
+    <dd class="col-sm-9">@Model.AdSoyad</dd>
+    <dt class="col-sm-3">Uzmanlık Alanları</dt>
+    <dd class="col-sm-9">@string.Join(", ", Model.Uzmanliklar.Select(u => u.Ad))</dd>
+</dl>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    @if (randevuSayisi == 0)
+    {
+        <button type="submit" class="btn btn-danger">Sil</button>
+    }
+    <a asp-action="Index" class="btn btn-secondary">İptal</a>
+</form>
