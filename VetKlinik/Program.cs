@@ -66,6 +66,10 @@ var lokalizasyon = new RequestLocalizationOptions
 lokalizasyon.RequestCultureProviders.Clear();
 app.UseRequestLocalization(lokalizasyon);
 
+// MapStaticAssets yalnızca derleme anındaki dosyaları sunar; çalışma anında yüklenen
+// hayvan fotoğrafları (wwwroot/uploads) için UseStaticFiles da gerekir.
+app.UseStaticFiles();
+
 app.UseRouting();
 
 app.UseAuthorization();

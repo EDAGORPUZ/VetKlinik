@@ -18,8 +18,13 @@ namespace VetKlinik.Controllers;
 [Authorize]
 public class EvcilHayvanlarController(
     ApplicationDbContext context,
-    UserManager<IdentityUser> kullaniciYoneticisi) : Controller
+    UserManager<IdentityUser> kullaniciYoneticisi,
+    IWebHostEnvironment ortam) : Controller
 {
+    private const long MaksimumFotografBoyutu = 2 * 1024 * 1024; // 2 MB
+    private static readonly string[] IzinliUzantilar = [".jpg", ".jpeg", ".png", ".webp"];
+    private const string FotografKlasoru = "uploads/hayvanlar";
+
     private string KullaniciId => kullaniciYoneticisi.GetUserId(User)!;
 
     private bool TumunuGorebilir => User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Veteriner);
@@ -74,14 +79,20 @@ public class EvcilHayvanlarController(
     [HttpPost]
     [ValidateAntiForgeryToken]
     [Authorize(Roles = Roller.Uye)]
-    public async Task<IActionResult> Create([Bind("Ad,Tur,Irk,DogumTarihi,Kilo")] EvcilHayvan hayvan)
+    public async Task<IActionResult> Create([Bind("Ad,Tur,Irk,DogumTarihi,Kilo")] EvcilHayvan hayvan, IFormFile? fotograf)
     {
         // Sahip formdan alınmaz; her zaman giriş yapan kullanıcıdır.
         hayvan.SahipId = KullaniciId;
         ModelState.Remove(nameof(EvcilHayvan.SahipId));
         DogumTarihiniKontrolEt(hayvan);
+        FotografiKontrolEt(fotograf);
 
         if (!ModelState.IsValid) return View(hayvan);
+
+        if (fotograf is not null)
+        {
+            hayvan.FotografYolu = await FotografiKaydet(fotograf);
+        }
 
         context.EvcilHayvanlar.Add(hayvan);
         await context.SaveChangesAsync();
@@ -107,7 +118,8 @@ public class EvcilHayvanlarController(
     // POST: EvcilHayvanlar/Edit/5
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int id, [Bind("Id,Ad,Tur,Irk,DogumTarihi,Kilo")] EvcilHayvan form)
+    public async Task<IActionResult> Edit(int id, [Bind("Id,Ad,Tur,Irk,DogumTarihi,Kilo")] EvcilHayvan form,
+        IFormFile? fotograf, bool fotografiKaldir = false)
     {
         if (id != form.Id) return NotFound();
 
@@ -117,10 +129,12 @@ public class EvcilHayvanlarController(
 
         ModelState.Remove(nameof(EvcilHayvan.SahipId));
         DogumTarihiniKontrolEt(form);
+        FotografiKontrolEt(fotograf);
 
         if (!ModelState.IsValid)
         {
             form.SahipId = hayvan.SahipId;
+            form.FotografYolu = hayvan.FotografYolu;
             return View(form);
         }
 
@@ -129,6 +143,14 @@ public class EvcilHayvanlarController(
         hayvan.Irk = form.Irk;
         hayvan.DogumTarihi = form.DogumTarihi;
         hayvan.Kilo = form.Kilo;
+
+        // Yeni fotoğraf yüklendiyse veya kaldırma işaretlendiyse eski dosya silinir.
+        if (fotograf is not null || fotografiKaldir)
+        {
+            FotografDosyasiniSil(hayvan.FotografYolu);
+            hayvan.FotografYolu = fotograf is not null ? await FotografiKaydet(fotograf) : null;
+        }
+
         await context.SaveChangesAsync();
 
         TempData["Mesaj"] = $"{hayvan.Ad} güncellendi.";
@@ -163,9 +185,54 @@ public class EvcilHayvanlarController(
         // Aşı kayıtları ve randevular veritabanında Cascade ile birlikte silinir.
         context.EvcilHayvanlar.Remove(hayvan);
         await context.SaveChangesAsync();
+        FotografDosyasiniSil(hayvan.FotografYolu);
 
         TempData["Mesaj"] = $"{hayvan.Ad} silindi.";
         return RedirectToAction(nameof(Index));
+    }
+
+    /// <summary>Fotoğraf isteğe bağlıdır; yüklendiyse uzantı ve boyut kontrol edilir.</summary>
+    private void FotografiKontrolEt(IFormFile? fotograf)
+    {
+        if (fotograf is null) return;
+
+        var uzanti = Path.GetExtension(fotograf.FileName).ToLowerInvariant();
+        if (!IzinliUzantilar.Contains(uzanti))
+        {
+            ModelState.AddModelError(nameof(EvcilHayvan.FotografYolu), "Yalnızca JPG, PNG veya WEBP fotoğraf yüklenebilir.");
+        }
+        else if (fotograf.Length == 0 || fotograf.Length > MaksimumFotografBoyutu)
+        {
+            ModelState.AddModelError(nameof(EvcilHayvan.FotografYolu), "Fotoğraf en fazla 2 MB olabilir.");
+        }
+    }
+
+    /// <summary>
+    /// Fotoğrafı wwwroot/uploads/hayvanlar altına rastgele (Guid) bir adla kaydeder.
+    /// Kullanıcının verdiği dosya adı kullanılmaz; böylece aynı isimli dosyalar çakışmaz
+    /// ve "../" gibi zararlı adlarla başka klasörlere yazılamaz.
+    /// </summary>
+    private async Task<string> FotografiKaydet(IFormFile fotograf)
+    {
+        var klasor = Path.Combine(ortam.WebRootPath, FotografKlasoru);
+        Directory.CreateDirectory(klasor);
+
+        var dosyaAdi = $"{Guid.NewGuid():N}{Path.GetExtension(fotograf.FileName).ToLowerInvariant()}";
+        await using var akis = System.IO.File.Create(Path.Combine(klasor, dosyaAdi));
+        await fotograf.CopyToAsync(akis);
+
+        return $"/{FotografKlasoru}/{dosyaAdi}";
+    }
+
+    private void FotografDosyasiniSil(string? fotografYolu)
+    {
+        if (string.IsNullOrEmpty(fotografYolu)) return;
+
+        var tamYol = Path.Combine(ortam.WebRootPath, FotografKlasoru, Path.GetFileName(fotografYolu));
+        if (System.IO.File.Exists(tamYol))
+        {
+            System.IO.File.Delete(tamYol);
+        }
     }
 
     private void DogumTarihiniKontrolEt(EvcilHayvan hayvan)

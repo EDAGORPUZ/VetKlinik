@@ -41,3 +41,19 @@
         <span asp-validation-for="Kilo" class="text-danger"></span>
     </div>
 </div>
+
+<div class="mb-3">
+    <label for="fotograf" class="form-label">Fotoğraf <span class="text-muted small">(isteğe bağlı, en fazla 2 MB)</span></label>
+    @if (!string.IsNullOrEmpty(Model.FotografYolu))
+    {
+        <div class="d-flex align-items-center gap-3 mb-2">
+            <img src="@Model.FotografYolu" alt="@Model.Ad" class="rounded border" style="width:80px;height:80px;object-fit:cover" />
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="fotografiKaldir" value="true" id="fotografiKaldir" />
+                <label class="form-check-label" for="fotografiKaldir">Mevcut fotoğrafı kaldır</label>
+            </div>
+        </div>
+    }
+    <input type="file" name="fotograf" id="fotograf" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
+    <span asp-validation-for="FotografYolu" class="text-danger"></span>
+</div>

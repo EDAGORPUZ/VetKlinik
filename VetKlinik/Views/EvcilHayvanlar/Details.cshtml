@@ -10,7 +10,13 @@
     <div class="alert alert-success">@mesaj</div>
 }
 
-<h1 class="h3">@Model.Ad</h1>
+<div class="d-flex align-items-center gap-3">
+    @if (!string.IsNullOrEmpty(Model.FotografYolu))
+    {
+        <img src="@Model.FotografYolu" alt="@Model.Ad" class="rounded border" style="width:120px;height:120px;object-fit:cover" />
+    }
+    <h1 class="h3 mb-0">@Model.Ad</h1>
+</div>
 
 <dl class="row mt-3">
     <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Tur)</dt>

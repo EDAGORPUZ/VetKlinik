@@ -428,3 +428,6 @@ FodyWeavers.xsd
 # SQLite gecici dosyalari
 *.db-shm
 *.db-wal
+
+# Kullanicilarin yukledigi hayvan fotograflari
+VetKlinik/wwwroot/uploads/

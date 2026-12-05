@@ -43,7 +43,13 @@ else
                 var gun = DateOnly.FromDateTime(DateTime.Today).DayNumber - h.DogumTarihi.DayNumber;
                 var yas = gun >= 365 ? $"{gun / 365} yaş" : $"{gun / 30} ay";
                 <tr>
-                    <td>@h.Ad</td>
+                    <td>
+                        @if (!string.IsNullOrEmpty(h.FotografYolu))
+                        {
+                            <img src="@h.FotografYolu" alt="" class="rounded me-2" style="width:36px;height:36px;object-fit:cover" />
+                        }
+                        @h.Ad
+                    </td>
                     <td>@(h.Tur + (string.IsNullOrWhiteSpace(h.Irk) ? "" : $" / {h.Irk}"))</td>
                     <td>@yas</td>
                     <td class="text-end">@h.Kilo.ToString("0.##") kg</td>
