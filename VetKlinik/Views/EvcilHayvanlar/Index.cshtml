@@ -1,0 +1,66 @@
+@model IEnumerable<VetKlinik.Models.Entities.EvcilHayvan>
+@{
+    var tumunuGoruyor = User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Veteriner);
+    ViewData["Title"] = tumunuGoruyor ? "Evcil Hayvanlar" : "Hayvanlarım";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">@ViewData["Title"]</h1>
+    @if (User.IsInRole(Roller.Uye))
+    {
+        <a asp-action="Create" class="btn btn-primary">+ Yeni Hayvan</a>
+    }
+</div>
+
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success">@mesaj</div>
+}
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Henüz kayıtlı evcil hayvan yok.</p>
+}
+else
+{
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Ad</th>
+                <th>Tür / Irk</th>
+                <th>Yaş</th>
+                <th class="text-end">Kilo</th>
+                @if (tumunuGoruyor)
+                {
+                    <th>Sahibi</th>
+                }
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var h in Model)
+            {
+                var gun = DateOnly.FromDateTime(DateTime.Today).DayNumber - h.DogumTarihi.DayNumber;
+                var yas = gun >= 365 ? $"{gun / 365} yaş" : $"{gun / 30} ay";
+                <tr>
+                    <td>@h.Ad</td>
+                    <td>@(h.Tur + (string.IsNullOrWhiteSpace(h.Irk) ? "" : $" / {h.Irk}"))</td>
+                    <td>@yas</td>
+                    <td class="text-end">@h.Kilo.ToString("0.##") kg</td>
+                    @if (tumunuGoruyor)
+                    {
+                        <td class="text-muted">@h.Sahip?.Email</td>
+                    }
+                    <td class="text-end text-nowrap">
+                        <a asp-action="Details" asp-route-id="@h.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
+                        @if (!User.IsInRole(Roller.Veteriner) || User.IsInRole(Roller.Admin))
+                        {
+                            <a asp-action="Edit" asp-route-id="@h.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                            <a asp-action="Delete" asp-route-id="@h.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

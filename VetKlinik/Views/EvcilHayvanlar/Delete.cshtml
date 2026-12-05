@@ -1,0 +1,30 @@
+@model VetKlinik.Models.Entities.EvcilHayvan
+@{
+    ViewData["Title"] = $"{Model.Ad} - Sil";
+    var asiSayisi = (int)(ViewBag.AsiSayisi ?? 0);
+    var randevuSayisi = (int)(ViewBag.RandevuSayisi ?? 0);
+}
+
+<h1 class="h3">@Model.Ad - Sil</h1>
+
+<p>Bu evcil hayvanı silmek istediğinize emin misiniz?</p>
+
+@if (asiSayisi > 0 || randevuSayisi > 0)
+{
+    <div class="alert alert-warning">
+        Hayvanla birlikte @asiSayisi aşı kaydı ve @randevuSayisi randevu da kalıcı olarak silinecek.
+    </div>
+}
+
+<dl class="row">
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Tur)</dt>
+    <dd class="col-sm-9">@(Model.Tur + (string.IsNullOrWhiteSpace(Model.Irk) ? "" : $" / {Model.Irk}"))</dd>
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.DogumTarihi)</dt>
+    <dd class="col-sm-9">@Model.DogumTarihi.ToString("dd.MM.yyyy")</dd>
+</dl>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Sil</button>
+    <a asp-action="Index" class="btn btn-secondary">İptal</a>
+</form>

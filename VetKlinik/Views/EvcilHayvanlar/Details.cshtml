@@ -1,0 +1,82 @@
+@model VetKlinik.Models.Entities.EvcilHayvan
+@{
+    ViewData["Title"] = Model.Ad;
+    var degistirebilir = (bool)(ViewBag.Degistirebilir ?? false);
+    var bugun = DateOnly.FromDateTime(DateTime.Today);
+}
+
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success">@mesaj</div>
+}
+
+<h1 class="h3">@Model.Ad</h1>
+
+<dl class="row mt-3">
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Tur)</dt>
+    <dd class="col-sm-9">@Model.Tur</dd>
+
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Irk)</dt>
+    <dd class="col-sm-9">@(Model.Irk ?? "-")</dd>
+
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.DogumTarihi)</dt>
+    <dd class="col-sm-9">@Model.DogumTarihi.ToString("dd.MM.yyyy")</dd>
+
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Kilo)</dt>
+    <dd class="col-sm-9">@Model.Kilo.ToString("0.##") kg</dd>
+
+    @if (!User.IsInRole(Roller.Uye) || Model.Sahip?.Email != User.Identity?.Name)
+    {
+        <dt class="col-sm-3">Sahibi</dt>
+        <dd class="col-sm-9">@Model.Sahip?.Email</dd>
+    }
+</dl>
+
+<h2 class="h5 mt-4">Aşı Kayıtları</h2>
+@if (!Model.AsiKayitlari.Any())
+{
+    <p class="text-muted">Henüz aşı kaydı yok.</p>
+}
+else
+{
+    <table class="table table-sm">
+        <thead>
+            <tr>
+                <th>Aşı</th>
+                <th>Yapıldığı Tarih</th>
+                <th>Sonraki Doz</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var a in Model.AsiKayitlari.OrderByDescending(a => a.YapildigiTarih))
+            {
+                <tr>
+                    <td>@a.AsiAdi</td>
+                    <td>@a.YapildigiTarih.ToString("dd.MM.yyyy")</td>
+                    <td>
+                        @if (a.SonrakiDozTarihi is { } sonraki)
+                        {
+                            <span class="@(sonraki < bugun ? "text-danger fw-semibold" : "")">@sonraki.ToString("dd.MM.yyyy")</span>
+                            @if (sonraki < bugun)
+                            {
+                                <span class="badge bg-danger ms-1">Gecikmiş</span>
+                            }
+                        }
+                        else
+                        {
+                            <span class="text-muted">-</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<div class="mt-3">
+    <a asp-action="Index" class="btn btn-secondary">Listeye Dön</a>
+    @if (degistirebilir)
+    {
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
+    }
+</div>

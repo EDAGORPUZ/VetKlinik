@@ -1,0 +1,20 @@
+@model VetKlinik.Models.Entities.EvcilHayvan
+@{
+    ViewData["Title"] = "Yeni Evcil Hayvan";
+}
+
+<h1 class="h3">Yeni Evcil Hayvan</h1>
+
+<div class="row">
+    <div class="col-lg-6">
+        <form asp-action="Create" method="post">
+            <partial name="_EvcilHayvanForm" model="Model" />
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a asp-action="Index" class="btn btn-secondary">İptal</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
