@@ -431,3 +431,6 @@ FodyWeavers.xsd
 
 # Kullanicilarin yukledigi hayvan fotograflari
 VetKlinik/wwwroot/uploads/
+
+# Yerel SQLite veritabani (uygulama acilirken migration ile otomatik olusur)
+*.db
