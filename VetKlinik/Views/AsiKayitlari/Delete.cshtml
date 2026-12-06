@@ -1,0 +1,25 @@
+@model VetKlinik.Models.Entities.AsiKaydi
+@{
+    ViewData["Title"] = "Aşı Kaydını Sil";
+}
+
+<h1 class="h3">Aşı Kaydını Sil</h1>
+
+<p>Bu aşı kaydını silmek istediğinize emin misiniz?</p>
+
+<dl class="row">
+    <dt class="col-sm-3">Hayvan</dt>
+    <dd class="col-sm-9">@Model.EvcilHayvan?.Ad</dd>
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.AsiAdi)</dt>
+    <dd class="col-sm-9">@Model.AsiAdi</dd>
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.YapildigiTarih)</dt>
+    <dd class="col-sm-9">@Model.YapildigiTarih.ToString("dd.MM.yyyy")</dd>
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.SonrakiDozTarihi)</dt>
+    <dd class="col-sm-9">@(Model.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "-")</dd>
+</dl>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Sil</button>
+    <a asp-controller="EvcilHayvanlar" asp-action="Details" asp-route-id="@Model.EvcilHayvanId" class="btn btn-secondary">İptal</a>
+</form>

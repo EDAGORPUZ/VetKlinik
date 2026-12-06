@@ -1,0 +1,29 @@
+@* Bir aşı kaydının "sonraki doz" hücresi: tarih + durum rozeti. Model: (kayıt, durum). *@
+@model (VetKlinik.Models.Entities.AsiKaydi Kayit, AsiDozDurumu Durum)
+
+@if (Model.Kayit.SonrakiDozTarihi is { } sonraki)
+{
+    var tarih = sonraki.ToString("dd.MM.yyyy");
+    switch (Model.Durum)
+    {
+        case AsiDozDurumu.Yapildi:
+            <span class="text-muted text-decoration-line-through">@tarih</span>
+            <span class="badge bg-secondary ms-1">Yapıldı</span>
+            break;
+        case AsiDozDurumu.Gecikmis:
+            <span class="text-danger fw-semibold">@tarih</span>
+            <span class="badge bg-danger ms-1">Gecikmiş</span>
+            break;
+        case AsiDozDurumu.Yaklasiyor:
+            <span class="fw-semibold">@tarih</span>
+            <span class="badge bg-warning text-dark ms-1">Yaklaşıyor</span>
+            break;
+        default:
+            <span>@tarih</span>
+            break;
+    }
+}
+else
+{
+    <span class="text-muted">-</span>
+}

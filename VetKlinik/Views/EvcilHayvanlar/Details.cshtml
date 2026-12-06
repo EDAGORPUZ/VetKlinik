@@ -3,6 +3,7 @@
     ViewData["Title"] = Model.Ad;
     var degistirebilir = (bool)(ViewBag.Degistirebilir ?? false);
     var bugun = DateOnly.FromDateTime(DateTime.Today);
+    var asiYonetebilir = User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Veteriner);
 }
 
 @if (TempData["Mesaj"] is string mesaj)
@@ -38,41 +39,47 @@
     }
 </dl>
 
-<h2 class="h5 mt-4">Aşı Kayıtları</h2>
+<div class="d-flex justify-content-between align-items-center mt-4 mb-2">
+    <h2 class="h5 mb-0">Aşı Kayıtları</h2>
+    @if (asiYonetebilir)
+    {
+        <a asp-controller="AsiKayitlari" asp-action="Create" asp-route-hayvanId="@Model.Id" class="btn btn-sm btn-primary">+ Aşı Ekle</a>
+    }
+</div>
 @if (!Model.AsiKayitlari.Any())
 {
     <p class="text-muted">Henüz aşı kaydı yok.</p>
 }
 else
 {
-    <table class="table table-sm">
+    var yenisiYapilanlar = AsiTakvimi.YenisiYapilanlar(Model.AsiKayitlari);
+    <table class="table table-sm align-middle">
         <thead>
             <tr>
                 <th>Aşı</th>
                 <th>Yapıldığı Tarih</th>
                 <th>Sonraki Doz</th>
+                @if (asiYonetebilir)
+                {
+                    <th></th>
+                }
             </tr>
         </thead>
         <tbody>
-            @foreach (var a in Model.AsiKayitlari.OrderByDescending(a => a.YapildigiTarih))
+            @foreach (var a in Model.AsiKayitlari.OrderByDescending(a => a.YapildigiTarih).ThenBy(a => a.AsiAdi))
             {
+                var dozDurumu = AsiTakvimi.Durum(a, bugun, yenisiYapilanlar.Contains(a.Id));
                 <tr>
                     <td>@a.AsiAdi</td>
                     <td>@a.YapildigiTarih.ToString("dd.MM.yyyy")</td>
-                    <td>
-                        @if (a.SonrakiDozTarihi is { } sonraki)
-                        {
-                            <span class="@(sonraki < bugun ? "text-danger fw-semibold" : "")">@sonraki.ToString("dd.MM.yyyy")</span>
-                            @if (sonraki < bugun)
-                            {
-                                <span class="badge bg-danger ms-1">Gecikmiş</span>
-                            }
-                        }
-                        else
-                        {
-                            <span class="text-muted">-</span>
-                        }
-                    </td>
+                    <td><partial name="_AsiSonrakiDoz" model="(a, dozDurumu)" /></td>
+                    @if (asiYonetebilir)
+                    {
+                        <td class="text-end text-nowrap">
+                            <a asp-controller="AsiKayitlari" asp-action="Edit" asp-route-id="@a.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                            <a asp-controller="AsiKayitlari" asp-action="Delete" asp-route-id="@a.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                        </td>
+                    }
                 </tr>
             }
         </tbody>

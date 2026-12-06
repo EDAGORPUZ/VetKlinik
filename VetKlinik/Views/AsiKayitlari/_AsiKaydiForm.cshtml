@@ -1,0 +1,33 @@
+@model VetKlinik.Models.Entities.AsiKaydi
+
+<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+<div class="mb-3">
+    <label asp-for="AsiAdi" class="form-label"></label>
+    <input asp-for="AsiAdi" class="form-control" list="asiOnerileri" placeholder="Kuduz, Karma..." />
+    <datalist id="asiOnerileri">
+        <option value="Kuduz"></option>
+        <option value="Karma (DHPPi)"></option>
+        <option value="Leptospiroz"></option>
+        <option value="Bronşin"></option>
+        <option value="Lösemi (FeLV)"></option>
+        <option value="Kedi Karma (FVRCP)"></option>
+        <option value="İç Parazit"></option>
+        <option value="Dış Parazit"></option>
+    </datalist>
+    <span asp-validation-for="AsiAdi" class="text-danger"></span>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="YapildigiTarih" class="form-label"></label>
+        <input asp-for="YapildigiTarih" class="form-control" type="date" />
+        <span asp-validation-for="YapildigiTarih" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="SonrakiDozTarihi" class="form-label"></label>
+        <input asp-for="SonrakiDozTarihi" class="form-control" type="date" />
+        <div class="form-text">Tekrar dozu yoksa boş bırakın.</div>
+        <span asp-validation-for="SonrakiDozTarihi" class="text-danger"></span>
+    </div>
+</div>

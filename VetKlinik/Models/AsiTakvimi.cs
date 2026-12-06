@@ -1,0 +1,40 @@
+using VetKlinik.Models.Entities;
+
+namespace VetKlinik.Models;
+
+public enum AsiDozDurumu
+{
+    /// <summary>Tekrar dozu yok.</summary>
+    Yok,
+    /// <summary>Aynı aşının daha yeni bir dozu yapılmış; bu kaydın sonraki doz tarihi artık geçerli değil.</summary>
+    Yapildi,
+    Gecikmis,
+    Yaklasiyor,
+    Ileride
+}
+
+/// <summary>Aşı kayıtlarının takvim durumunu hesaplayan yardımcı metotlar (liste ve detay sayfaları ortak kullanır).</summary>
+public static class AsiTakvimi
+{
+    public const int YaklasanGunSayisi = 30;
+
+    /// <summary>
+    /// Aynı hayvan ve aşı adı için daha yeni bir kaydı bulunan (yani sonraki dozu yapılmış) kayıtların id'leri.
+    /// Verilen liste o hayvanların tüm kayıtlarını içermelidir.
+    /// </summary>
+    public static HashSet<int> YenisiYapilanlar(IEnumerable<AsiKaydi> kayitlar) =>
+        kayitlar
+            .GroupBy(a => (a.EvcilHayvanId, a.AsiAdi))
+            .SelectMany(g => g.OrderByDescending(a => a.YapildigiTarih).ThenByDescending(a => a.Id).Skip(1))
+            .Select(a => a.Id)
+            .ToHashSet();
+
+    public static AsiDozDurumu Durum(AsiKaydi kayit, DateOnly bugun, bool yenisiYapildi)
+    {
+        if (kayit.SonrakiDozTarihi is not { } sonraki) return AsiDozDurumu.Yok;
+        if (yenisiYapildi) return AsiDozDurumu.Yapildi;
+        if (sonraki < bugun) return AsiDozDurumu.Gecikmis;
+        if (sonraki <= bugun.AddDays(YaklasanGunSayisi)) return AsiDozDurumu.Yaklasiyor;
+        return AsiDozDurumu.Ileride;
+    }
+}

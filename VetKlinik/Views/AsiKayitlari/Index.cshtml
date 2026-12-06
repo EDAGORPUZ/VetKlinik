@@ -1,0 +1,93 @@
+@model List<VetKlinik.Models.Entities.AsiKaydi>
+@{
+    ViewData["Title"] = "Aşı Takvimi";
+    var durum = ViewBag.Durum as string;
+    var hayvanId = ViewBag.HayvanId as int?;
+    var hayvanlar = (List<VetKlinik.Models.Entities.EvcilHayvan>)ViewBag.Hayvanlar;
+    var tumunuGoruyor = User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Veteriner);
+    var yonetebilir = tumunuGoruyor;
+    var bugun = DateOnly.FromDateTime(DateTime.Today);
+    var yenisiYapilanlar = AsiTakvimi.YenisiYapilanlar(Model);
+
+    string SekmeSinifi(string? d) => d == durum ? "nav-link active" : "nav-link";
+}
+
+<h1 class="h3">Aşı Takvimi</h1>
+
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success">@mesaj</div>
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 my-3">
+    <ul class="nav nav-pills">
+        <li class="nav-item"><a class="@SekmeSinifi(null)" asp-action="Index" asp-route-hayvanId="@hayvanId">Tüm Aşılar</a></li>
+        <li class="nav-item"><a class="@SekmeSinifi("yaklasan")" asp-action="Index" asp-route-durum="yaklasan" asp-route-hayvanId="@hayvanId">Yaklaşan (@AsiTakvimi.YaklasanGunSayisi gün)</a></li>
+        <li class="nav-item"><a class="@SekmeSinifi("gecikmis")" asp-action="Index" asp-route-durum="gecikmis" asp-route-hayvanId="@hayvanId">Gecikmiş</a></li>
+    </ul>
+
+    <form method="get" asp-action="Index" class="d-flex gap-2">
+        <input type="hidden" name="durum" value="@durum" />
+        <select name="hayvanId" class="form-select form-select-sm" onchange="this.form.submit()">
+            <option value="">Tüm hayvanlar</option>
+            @foreach (var h in hayvanlar)
+            {
+                <option value="@h.Id" selected="@(h.Id == hayvanId)">@h.Ad</option>
+            }
+        </select>
+        <noscript><button type="submit" class="btn btn-sm btn-outline-secondary">Filtrele</button></noscript>
+    </form>
+</div>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">
+        @(durum switch
+        {
+            "yaklasan" => $"Önümüzdeki {AsiTakvimi.YaklasanGunSayisi} gün içinde yapılması gereken aşı yok.",
+            "gecikmis" => "Gecikmiş aşı yok.",
+            _ => "Henüz aşı kaydı yok."
+        })
+    </p>
+}
+else
+{
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Hayvan</th>
+                <th>Aşı</th>
+                <th>Yapıldığı Tarih</th>
+                <th>Sonraki Doz</th>
+                @if (tumunuGoruyor)
+                {
+                    <th>Sahibi</th>
+                }
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var a in Model)
+            {
+                var dozDurumu = AsiTakvimi.Durum(a, bugun, yenisiYapilanlar.Contains(a.Id));
+                <tr>
+                    <td><a asp-controller="EvcilHayvanlar" asp-action="Details" asp-route-id="@a.EvcilHayvanId">@a.EvcilHayvan?.Ad</a></td>
+                    <td>@a.AsiAdi</td>
+                    <td>@a.YapildigiTarih.ToString("dd.MM.yyyy")</td>
+                    <td><partial name="_AsiSonrakiDoz" model="(a, dozDurumu)" /></td>
+                    @if (tumunuGoruyor)
+                    {
+                        <td class="text-muted">@a.EvcilHayvan?.Sahip?.Email</td>
+                    }
+                    <td class="text-end text-nowrap">
+                        @if (yonetebilir)
+                        {
+                            <a asp-action="Edit" asp-route-id="@a.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
+                            <a asp-action="Delete" asp-route-id="@a.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
