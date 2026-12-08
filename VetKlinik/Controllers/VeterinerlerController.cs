@@ -235,6 +235,16 @@ public class VeterinerlerController(
             return RedirectToAction(nameof(Details), new { id = saat.VeterinerId });
         }
 
+        // Müsaitlik, kliniğin o günkü çalışma saatlerinin içinde olmalı.
+        var calismaSaati = await context.CalismaSaatleri.AsNoTracking().FirstOrDefaultAsync(c => c.Gun == saat.Gun);
+        if (calismaSaati is null || !calismaSaati.Kapsar(saat.BaslangicSaati, saat.BitisSaati))
+        {
+            TempData["Hata"] = calismaSaati is { Acik: true }
+                ? $"Klinik {GunAdi(saat.Gun)} günleri {calismaSaati.AcilisSaati:HH\\:mm}-{calismaSaati.KapanisSaati:HH\\:mm} arasında açık; müsaitlik bu aralığın dışına taşamaz."
+                : $"Klinik {GunAdi(saat.Gun)} günleri kapalı; bu güne müsaitlik eklenemez.";
+            return RedirectToAction(nameof(Details), new { id = saat.VeterinerId });
+        }
+
         // Aynı gün içinde çakışan iki aralık olmasın: [b1, s1) ile [b2, s2) çakışır <=> b1 < s2 && b2 < s1
         var cakisiyor = await context.MusaitlikSaatleri.AnyAsync(m =>
             m.VeterinerId == saat.VeterinerId &&

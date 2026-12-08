@@ -1,0 +1,75 @@
+@using VetKlinik.Controllers
+@model List<VetKlinik.Models.Entities.CalismaSaati>
+@{
+    ViewData["Title"] = "Çalışma Saatlerini Düzenle";
+}
+
+<h1 class="h3">Çalışma Saatlerini Düzenle</h1>
+
+<form asp-action="Edit" method="post" id="calismaSaatleriFormu">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+    <table class="table align-middle" style="max-width: 640px">
+        <thead>
+            <tr>
+                <th>Gün</th>
+                <th>Açık</th>
+                <th>Açılış</th>
+                <th>Kapanış</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (var i = 0; i < Model.Count; i++)
+            {
+                <tr class="calisma-gunu">
+                    <td>
+                        <input type="hidden" asp-for="@Model[i].Gun" />
+                        @VeterinerlerController.GunAdi(Model[i].Gun)
+                    </td>
+                    <td>
+                        <div class="form-check form-switch">
+                            <input asp-for="@Model[i].Acik" class="form-check-input acik-secimi" />
+                        </div>
+                    </td>
+                    <td>
+                        <input asp-for="@Model[i].AcilisSaati" type="time" class="form-control form-control-sm saat" />
+                    </td>
+                    <td>
+                        <input asp-for="@Model[i].KapanisSaati" type="time" class="form-control form-control-sm saat" />
+                        <span asp-validation-for="@Model[i].KapanisSaati" class="text-danger small"></span>
+                        <div class="text-danger small saat-hatasi"></div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <button type="submit" class="btn btn-primary">Kaydet</button>
+    <a asp-action="Index" class="btn btn-secondary">İptal</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Kapalı günlerde saat alanları pasif görünür (değerleri yine gönderilir).
+        document.querySelectorAll('.calisma-gunu').forEach(satir => {
+            const secim = satir.querySelector('.acik-secimi');
+            const guncelle = () => satir.querySelectorAll('.saat').forEach(s => s.readOnly = !secim.checked);
+            secim.addEventListener('change', guncelle);
+            guncelle();
+        });
+
+        // İstemci tarafı kontrol: açık günlerde kapanış saati açılıştan sonra olmalı.
+        document.getElementById('calismaSaatleriFormu').addEventListener('submit', e => {
+            let hataVar = false;
+            document.querySelectorAll('.calisma-gunu').forEach(satir => {
+                const [acilis, kapanis] = satir.querySelectorAll('.saat');
+                const hata = satir.querySelector('.saat-hatasi');
+                const gecersiz = satir.querySelector('.acik-secimi').checked && kapanis.value <= acilis.value;
+                hata.textContent = gecersiz ? 'Kapanış saati açılış saatinden sonra olmalıdır.' : '';
+                hataVar ||= gecersiz;
+            });
+            if (hataVar) e.preventDefault();
+        });
+    </script>
+}

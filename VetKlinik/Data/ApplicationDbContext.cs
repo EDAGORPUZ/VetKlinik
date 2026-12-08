@@ -13,6 +13,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<EvcilHayvan> EvcilHayvanlar => Set<EvcilHayvan>();
     public DbSet<AsiKaydi> AsiKayitlari => Set<AsiKaydi>();
     public DbSet<Randevu> Randevular => Set<Randevu>();
+    public DbSet<CalismaSaati> CalismaSaatleri => Set<CalismaSaati>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -77,7 +78,18 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             r.HasIndex(x => new { x.VeterinerId, x.BaslangicZamani });
         });
 
+        // Her gün için tek çalışma saati kaydı olabilir.
+        builder.Entity<CalismaSaati>().HasIndex(c => c.Gun).IsUnique();
+
         // Başlangıç verileri
+        builder.Entity<CalismaSaati>().HasData(
+            Enum.GetValues<DayOfWeek>().Select(gun => gun switch
+            {
+                DayOfWeek.Sunday => new CalismaSaati { Id = (int)gun + 1, Gun = gun, Acik = false, AcilisSaati = new TimeOnly(9, 0), KapanisSaati = new TimeOnly(18, 0) },
+                DayOfWeek.Saturday => new CalismaSaati { Id = (int)gun + 1, Gun = gun, Acik = true, AcilisSaati = new TimeOnly(10, 0), KapanisSaati = new TimeOnly(16, 0) },
+                _ => new CalismaSaati { Id = (int)gun + 1, Gun = gun, Acik = true, AcilisSaati = new TimeOnly(9, 0), KapanisSaati = new TimeOnly(18, 0) }
+            }));
+
         builder.Entity<Uzmanlik>().HasData(
             new Uzmanlik { Id = 1, Ad = "Küçük Hayvan" },
             new Uzmanlik { Id = 2, Ad = "Egzotik Hayvan" },

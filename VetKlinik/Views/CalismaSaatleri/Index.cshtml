@@ -1,0 +1,51 @@
+@using VetKlinik.Controllers
+@model List<VetKlinik.Models.Entities.CalismaSaati>
+@{
+    ViewData["Title"] = "Çalışma Saatleri";
+    var bugun = DateTime.Today.DayOfWeek;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Çalışma Saatleri</h1>
+    @if (User.IsInRole(Roller.Admin))
+    {
+        <a asp-action="Edit" class="btn btn-primary">Düzenle</a>
+    }
+</div>
+
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success">@mesaj</div>
+}
+
+<div class="row">
+    <div class="col-md-6">
+        <table class="table align-middle">
+            <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr class="@(c.Gun == bugun ? "table-active fw-semibold" : "")">
+                        <td>
+                            @VeterinerlerController.GunAdi(c.Gun)
+                            @if (c.Gun == bugun)
+                            {
+                                <span class="badge bg-primary ms-1">Bugün</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            @if (c.Acik)
+                            {
+                                @($"{c.AcilisSaati:HH\\:mm} - {c.KapanisSaati:HH\\:mm}")
+                            }
+                            else
+                            {
+                                <span class="text-danger">Kapalı</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <p class="text-muted small">Randevular yalnızca bu saatler içinde ve hekimin müsait olduğu aralıklarda alınabilir.</p>
+    </div>
+</div>

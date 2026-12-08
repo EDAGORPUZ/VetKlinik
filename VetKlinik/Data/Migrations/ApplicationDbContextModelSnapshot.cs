@@ -270,6 +270,90 @@ namespace VetKlinik.Data.Migrations
                     b.ToTable("AsiKayitlari");
                 });
 
+            modelBuilder.Entity("VetKlinik.Models.Entities.CalismaSaati", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Acik")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<TimeOnly>("AcilisSaati")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Gun")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<TimeOnly>("KapanisSaati")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Gun")
+                        .IsUnique();
+
+                    b.ToTable("CalismaSaatleri");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Acik = false,
+                            AcilisSaati = new TimeOnly(9, 0, 0),
+                            Gun = 0,
+                            KapanisSaati = new TimeOnly(18, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Acik = true,
+                            AcilisSaati = new TimeOnly(9, 0, 0),
+                            Gun = 1,
+                            KapanisSaati = new TimeOnly(18, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Acik = true,
+                            AcilisSaati = new TimeOnly(9, 0, 0),
+                            Gun = 2,
+                            KapanisSaati = new TimeOnly(18, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Acik = true,
+                            AcilisSaati = new TimeOnly(9, 0, 0),
+                            Gun = 3,
+                            KapanisSaati = new TimeOnly(18, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Acik = true,
+                            AcilisSaati = new TimeOnly(9, 0, 0),
+                            Gun = 4,
+                            KapanisSaati = new TimeOnly(18, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Acik = true,
+                            AcilisSaati = new TimeOnly(9, 0, 0),
+                            Gun = 5,
+                            KapanisSaati = new TimeOnly(18, 0, 0)
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Acik = true,
+                            AcilisSaati = new TimeOnly(10, 0, 0),
+                            Gun = 6,
+                            KapanisSaati = new TimeOnly(16, 0, 0)
+                        });
+                });
+
             modelBuilder.Entity("VetKlinik.Models.Entities.EvcilHayvan", b =>
                 {
                     b.Property<int>("Id")
