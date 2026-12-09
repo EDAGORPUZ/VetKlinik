@@ -1,0 +1,22 @@
+@model VetKlinik.Models.ViewModels.RandevuFormModel
+@{
+    ViewData["Title"] = "Randevuyu Değiştir";
+}
+
+<h1 class="h3">Randevuyu Değiştir</h1>
+<p class="text-muted">Yalnızca henüz onaylanmamış randevular değiştirilebilir.</p>
+
+<div class="row">
+    <div class="col-lg-7">
+        <form asp-action="Edit" method="post">
+            <input type="hidden" asp-for="Id" />
+            <partial name="_RandevuForm" model="Model" />
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-secondary">Vazgeç</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

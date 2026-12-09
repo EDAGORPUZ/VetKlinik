@@ -1,0 +1,144 @@
+@model VetKlinik.Models.ViewModels.RandevuFormModel
+
+@* Servisten gelen uyarı (çakışma, müsait değil vb.) belirgin bir kutuda gösterilir. *@
+@if (ViewData.ModelState[string.Empty]?.Errors is { Count: > 0 } hatalar)
+{
+    <div class="alert alert-danger" role="alert">
+        @foreach (var h in hatalar)
+        {
+            <div>@h.ErrorMessage</div>
+        }
+    </div>
+}
+
+<div class="mb-3">
+    <label asp-for="EvcilHayvanId" class="form-label"></label>
+    @if (Model.Id == 0)
+    {
+        <select asp-for="EvcilHayvanId" asp-items="Model.HayvanSecenekleri" class="form-select">
+            <option value="0">Seçiniz...</option>
+        </select>
+        <span asp-validation-for="EvcilHayvanId" class="text-danger"></span>
+    }
+    else
+    {
+        <input type="text" class="form-control" value="@Model.HayvanAdi" disabled />
+    }
+</div>
+
+<div class="mb-3">
+    <label asp-for="HizmetId" class="form-label"></label>
+    <select asp-for="HizmetId" asp-items="Model.HizmetSecenekleri" class="form-select" id="HizmetId">
+        <option value="0">Seçiniz...</option>
+    </select>
+    <span asp-validation-for="HizmetId" class="text-danger"></span>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="Tarih" class="form-label"></label>
+        <input asp-for="Tarih" type="date" class="form-control" id="Tarih"
+               min="@DateTime.Today.ToString("yyyy-MM-dd")"
+               max="@DateTime.Today.AddDays(VetKlinik.Services.RandevuServisi.IleriGunSiniri).ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="Tarih" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Saat" class="form-label"></label>
+        <input asp-for="Saat" type="time" class="form-control" id="Saat" step="300" />
+        <span asp-validation-for="Saat" class="text-danger"></span>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="VeterinerId" class="form-label"></label>
+    <select asp-for="VeterinerId" class="form-select" id="VeterinerId">
+        <option value="0">Seçiniz...</option>
+        @foreach (var h in Model.HekimSecenekleri)
+        {
+            <option value="@h.Id" data-hizmetler="@string.Join(",", h.HizmetIdleri)" selected="@(h.Id == Model.VeterinerId)">@h.AdSoyad</option>
+        }
+    </select>
+    <span asp-validation-for="VeterinerId" class="text-danger"></span>
+    <div class="form-text">Yalnızca seçilen hizmeti veren hekimler listelenir.</div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <h2 class="h6">Uygun Saatler</h2>
+        <p class="text-muted small mb-2">Hizmet ve tarih seçince boş saatler listelenir; bir saate tıklayınca hekim ve saat forma yazılır.</p>
+        <div id="uygunSaatler" class="small text-muted">Hizmet ve tarih seçiniz.</div>
+    </div>
+</div>
+
+<script>
+    (() => {
+        const hizmet = document.getElementById('HizmetId');
+        const tarih = document.getElementById('Tarih');
+        const saat = document.getElementById('Saat');
+        const hekim = document.getElementById('VeterinerId');
+        const kutu = document.getElementById('uygunSaatler');
+        const haricRandevuId = @Model.Id;
+
+        // Seçilen hizmeti vermeyen hekimleri gizle.
+        function hekimleriSuz() {
+            const h = hizmet.value;
+            for (const o of hekim.options) {
+                if (!o.dataset.hizmetler) continue;
+                const uygun = h !== '0' && o.dataset.hizmetler.split(',').includes(h);
+                o.hidden = !uygun;
+                o.disabled = !uygun;
+                if (!uygun && o.selected) hekim.value = '0';
+            }
+        }
+
+        function yaz(metin, sinif = 'text-muted') {
+            kutu.className = 'small ' + sinif;
+            kutu.textContent = metin;
+        }
+
+        async function saatleriGetir() {
+            if (hizmet.value === '0' || !tarih.value) { yaz('Hizmet ve tarih seçiniz.'); return; }
+            yaz('Yükleniyor...');
+            const adres = `/Randevular/UygunSaatler?hizmetId=${hizmet.value}&tarih=${tarih.value}` +
+                (haricRandevuId ? `&haricRandevuId=${haricRandevuId}` : '');
+            try {
+                const yanit = await fetch(adres);
+                const veri = await yanit.json();
+                if (!yanit.ok) { yaz(veri.hata ?? 'Uygun saatler alınamadı.', 'text-danger'); return; }
+                if (veri.length === 0) { yaz('Bu tarihte seçilen hizmet için boş saat yok. Başka bir gün deneyin.', 'text-danger'); return; }
+
+                kutu.className = 'small';
+                kutu.replaceChildren();
+                for (const h of veri) {
+                    const satir = document.createElement('div');
+                    satir.className = 'mb-2';
+                    const ad = document.createElement('div');
+                    ad.className = 'fw-semibold mb-1';
+                    ad.textContent = h.adSoyad;
+                    satir.append(ad);
+                    for (const s of h.saatler) {
+                        const d = document.createElement('button');
+                        d.type = 'button';
+                        d.className = 'btn btn-sm btn-outline-primary me-1 mb-1';
+                        d.textContent = s;
+                        d.addEventListener('click', () => {
+                            hekim.value = String(h.veterinerId);
+                            saat.value = s;
+                            kutu.querySelectorAll('.btn-primary').forEach(b => b.classList.replace('btn-primary', 'btn-outline-primary'));
+                            d.classList.replace('btn-outline-primary', 'btn-primary');
+                        });
+                        satir.append(d);
+                    }
+                    kutu.append(satir);
+                }
+            } catch {
+                yaz('Uygun saatler alınamadı.', 'text-danger');
+            }
+        }
+
+        hizmet.addEventListener('change', () => { hekimleriSuz(); saatleriGetir(); });
+        tarih.addEventListener('change', saatleriGetir);
+        hekimleriSuz();
+        saatleriGetir();
+    })();
+</script>

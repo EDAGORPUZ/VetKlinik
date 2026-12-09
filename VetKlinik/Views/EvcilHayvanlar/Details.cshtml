@@ -92,4 +92,8 @@ else
     {
         <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Düzenle</a>
     }
+    @if (User.IsInRole(Roller.Uye) && Model.Sahip?.Email == User.Identity?.Name)
+    {
+        <a asp-controller="Randevular" asp-action="Create" asp-route-hayvanId="@Model.Id" class="btn btn-outline-primary">Randevu Al</a>
+    }
 </div>

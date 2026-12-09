@@ -1,0 +1,81 @@
+@using VetKlinik.Models.Entities
+@using VetKlinik.Services
+@model Randevu
+@{
+    ViewData["Title"] = "Randevu Detayı";
+    var yapan = (IslemYapan)ViewBag.IslemYapan;
+    var sahipVeyaAdmin = yapan.Admin || Model.EvcilHayvan?.SahipId == yapan.KullaniciId;
+    var baslamadi = Model.BaslangicZamani > DateTime.Now;
+    var degistirilebilir = sahipVeyaAdmin && baslamadi && Model.Durum == RandevuDurumu.Bekliyor;
+    var iptalEdilebilir = sahipVeyaAdmin && baslamadi && Model.Durum is RandevuDurumu.Bekliyor or RandevuDurumu.Onaylandi;
+}
+
+<h1 class="h3">Randevu Detayı</h1>
+
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success">@mesaj</div>
+}
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger">@hata</div>
+}
+
+<dl class="row mt-3">
+    <dt class="col-sm-3">Durum</dt>
+    <dd class="col-sm-9"><partial name="_RandevuDurumu" model="Model.Durum" /></dd>
+
+    <dt class="col-sm-3">Tarih / Saat</dt>
+    <dd class="col-sm-9">@Model.BaslangicZamani.ToString("dd.MM.yyyy dddd, HH:mm") - @Model.BitisZamani.ToString("HH:mm")</dd>
+
+    <dt class="col-sm-3">Evcil Hayvan</dt>
+    <dd class="col-sm-9">
+        <a asp-controller="EvcilHayvanlar" asp-action="Details" asp-route-id="@Model.EvcilHayvanId">@Model.EvcilHayvan?.Ad</a>
+        <span class="text-muted">(@Model.EvcilHayvan?.Tur)</span>
+    </dd>
+
+    @if (!User.IsInRole(Roller.Uye))
+    {
+        <dt class="col-sm-3">Sahibi</dt>
+        <dd class="col-sm-9">@Model.EvcilHayvan?.Sahip?.Email</dd>
+    }
+
+    <dt class="col-sm-3">Veteriner</dt>
+    <dd class="col-sm-9">@Model.Veteriner?.AdSoyad</dd>
+
+    <dt class="col-sm-3">Hizmet</dt>
+    <dd class="col-sm-9">@Model.Hizmet?.Ad</dd>
+
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.SureDakika)</dt>
+    <dd class="col-sm-9">@Model.SureDakika dk</dd>
+
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.Ucret)</dt>
+    <dd class="col-sm-9">@Model.Ucret.ToString("0.##") TL</dd>
+
+    <dt class="col-sm-3">@Html.DisplayNameFor(m => m.OlusturulmaTarihi)</dt>
+    <dd class="col-sm-9">@Model.OlusturulmaTarihi.ToString("dd.MM.yyyy HH:mm")</dd>
+
+    @if (!string.IsNullOrWhiteSpace(Model.MuayeneNotu))
+    {
+        <dt class="col-sm-3">@Html.DisplayNameFor(m => m.MuayeneNotu)</dt>
+        <dd class="col-sm-9" style="white-space: pre-line">@Model.MuayeneNotu</dd>
+    }
+</dl>
+
+<div class="d-flex flex-wrap gap-2">
+    <a asp-action="Index" class="btn btn-secondary">Listeye Dön</a>
+    @if (degistirilebilir)
+    {
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">Değiştir</a>
+    }
+    @if (iptalEdilebilir)
+    {
+        <form asp-action="Iptal" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Randevu iptal edilsin mi?')">
+            <button type="submit" class="btn btn-outline-danger">İptal Et</button>
+        </form>
+    }
+    @if (yapan.Admin)
+    {
+        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">Sil</a>
+    }
+</div>

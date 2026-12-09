@@ -1,0 +1,21 @@
+@model VetKlinik.Models.ViewModels.RandevuFormModel
+@{
+    ViewData["Title"] = "Randevu Al";
+}
+
+<h1 class="h3">Randevu Al</h1>
+<p class="text-muted">Randevunuz "Bekliyor" durumunda oluşur; veteriner onayladığında kesinleşir.</p>
+
+<div class="row">
+    <div class="col-lg-7">
+        <form asp-action="Create" method="post">
+            <partial name="_RandevuForm" model="Model" />
+            <button type="submit" class="btn btn-primary">Randevu Al</button>
+            <a asp-action="Index" class="btn btn-secondary">İptal</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

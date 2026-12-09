@@ -5,6 +5,11 @@
 
 <h1 class="h3">Yeni Evcil Hayvan</h1>
 
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-warning">@hata</div>
+}
+
 <div class="row">
     <div class="col-lg-6">
         <form asp-action="Create" method="post" enctype="multipart/form-data">

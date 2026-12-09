@@ -1,0 +1,30 @@
+@model VetKlinik.Models.Entities.Randevu
+@{
+    ViewData["Title"] = "Randevuyu Sil";
+}
+
+<h1 class="h3">Randevuyu Sil</h1>
+
+<div class="alert alert-warning">
+    Randevu kalıcı olarak silinecek ve ciro raporlarından da çıkacak. Yalnızca iptal etmek istiyorsanız detay sayfasındaki
+    "İptal Et" düğmesini kullanın.
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">Tarih / Saat</dt>
+    <dd class="col-sm-9">@Model.BaslangicZamani.ToString("dd.MM.yyyy HH:mm") - @Model.BitisZamani.ToString("HH:mm")</dd>
+    <dt class="col-sm-3">Evcil Hayvan</dt>
+    <dd class="col-sm-9">@Model.EvcilHayvan?.Ad (@Model.EvcilHayvan?.Sahip?.Email)</dd>
+    <dt class="col-sm-3">Veteriner</dt>
+    <dd class="col-sm-9">@Model.Veteriner?.AdSoyad</dd>
+    <dt class="col-sm-3">Hizmet</dt>
+    <dd class="col-sm-9">@Model.Hizmet?.Ad</dd>
+    <dt class="col-sm-3">Durum</dt>
+    <dd class="col-sm-9"><partial name="_RandevuDurumu" model="Model.Durum" /></dd>
+</dl>
+
+<form asp-action="Delete" method="post">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Sil</button>
+    <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-secondary">Vazgeç</a>
+</form>

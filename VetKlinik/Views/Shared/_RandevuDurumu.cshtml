@@ -1,0 +1,16 @@
+@* Randevu durum rozeti. Model: RandevuDurumu *@
+@using VetKlinik.Models.Entities
+@using VetKlinik.Services
+@model RandevuDurumu
+
+@{
+    var sinif = Model switch
+    {
+        RandevuDurumu.Bekliyor => "bg-warning text-dark",
+        RandevuDurumu.Onaylandi => "bg-success",
+        RandevuDurumu.Reddedildi => "bg-danger",
+        RandevuDurumu.Tamamlandi => "bg-primary",
+        _ => "bg-secondary"
+    };
+}
+<span class="badge @sinif">@RandevuServisi.DurumAdi(Model)</span>
