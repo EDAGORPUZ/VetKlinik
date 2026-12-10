@@ -4,6 +4,7 @@
     var degistirebilir = (bool)(ViewBag.Degistirebilir ?? false);
     var bugun = DateOnly.FromDateTime(DateTime.Today);
     var asiYonetebilir = User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Veteriner);
+    var muayeneler = (List<VetKlinik.Models.Entities.Randevu>)ViewBag.Muayeneler;
 }
 
 @if (TempData["Mesaj"] is string mesaj)
@@ -84,6 +85,27 @@ else
             }
         </tbody>
     </table>
+}
+
+<h2 class="h5 mt-4">Muayene Geçmişi</h2>
+@if (muayeneler.Count == 0)
+{
+    <p class="text-muted">Henüz tamamlanmış muayene yok.</p>
+}
+else
+{
+    <div class="list-group mb-3">
+        @foreach (var m in muayeneler)
+        {
+            <a asp-controller="Randevular" asp-action="Details" asp-route-id="@m.Id" class="list-group-item list-group-item-action">
+                <div class="d-flex justify-content-between">
+                    <span class="fw-semibold">@m.Hizmet?.Ad - @m.Veteriner?.AdSoyad</span>
+                    <span class="text-muted small">@m.BaslangicZamani.ToString("dd.MM.yyyy HH:mm")</span>
+                </div>
+                <div class="small @(string.IsNullOrWhiteSpace(m.MuayeneNotu) ? "text-muted" : "")" style="white-space: pre-line">@(string.IsNullOrWhiteSpace(m.MuayeneNotu) ? "Not girilmemiş." : m.MuayeneNotu)</div>
+            </a>
+        }
+    </div>
 }
 
 <div class="mt-3">

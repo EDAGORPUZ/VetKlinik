@@ -64,6 +64,15 @@ public class EvcilHayvanlarController(
 
         if (hayvan is null) return NotFound();
 
+        // Muayene geçmişi: tamamlanmış randevular ve hekimin girdiği notlar.
+        ViewBag.Muayeneler = await context.Randevular
+            .AsNoTracking()
+            .Include(r => r.Veteriner)
+            .Include(r => r.Hizmet)
+            .Where(r => r.EvcilHayvanId == hayvan.Id && r.Durum == RandevuDurumu.Tamamlandi)
+            .OrderByDescending(r => r.BaslangicZamani)
+            .ToListAsync();
+
         ViewBag.Degistirebilir = DegistirebilirMi(hayvan);
         return View(hayvan);
     }

@@ -296,9 +296,10 @@ public class RandevuServisi(ApplicationDbContext context)
 
     // ------------------------------------------------------------------ Durum değişiklikleri
 
-    /// <summary>Bekleyen randevuyu onaylar. Yalnızca Admin veya randevunun hekimi.</summary>
+    /// <summary>Bekleyen, henüz başlamamış randevuyu onaylar. Yalnızca Admin veya randevunun hekimi.</summary>
     public Task<IslemSonucu<Randevu>> OnaylaAsync(int randevuId, IslemYapan yapan) =>
-        DurumDegistir(randevuId, yapan, RandevuDurumu.Onaylandi, [RandevuDurumu.Bekliyor], HekimVeyaAdmin);
+        DurumDegistir(randevuId, yapan, RandevuDurumu.Onaylandi, [RandevuDurumu.Bekliyor], HekimVeyaAdmin,
+            r => r.BaslangicZamani <= DateTime.Now ? "Başlama saati geçmiş bir randevu onaylanamaz; reddedebilirsiniz." : null);
 
     /// <summary>Bekleyen randevuyu reddeder. Yalnızca Admin veya randevunun hekimi.</summary>
     public Task<IslemSonucu<Randevu>> ReddetAsync(int randevuId, IslemYapan yapan) =>
@@ -313,11 +314,48 @@ public class RandevuServisi(ApplicationDbContext context)
         return sonuc;
     }
 
+    /// <summary>
+    /// Onaylanmış ve saati gelmiş randevuyu "Tamamlandı" yapar; isteğe bağlı olarak muayene notunu da kaydeder.
+    /// Yalnızca Admin veya randevunun hekimi.
+    /// </summary>
+    public async Task<IslemSonucu<Randevu>> TamamlaAsync(int randevuId, string? muayeneNotu, IslemYapan yapan)
+    {
+        if (NotHatasi(muayeneNotu) is { } notHatasi) return IslemSonucu<Randevu>.Hatali(notHatasi);
+
+        var sonuc = await DurumDegistir(randevuId, yapan, RandevuDurumu.Tamamlandi, [RandevuDurumu.Onaylandi], HekimVeyaAdmin,
+            r => r.BaslangicZamani > DateTime.Now ? "Saati henüz gelmemiş bir randevu tamamlanamaz." : null,
+            r => r.MuayeneNotu = NotuTemizle(muayeneNotu));
+        return sonuc;
+    }
+
+    /// <summary>Tamamlanmış randevunun muayene notunu ekler veya günceller. Yalnızca Admin veya randevunun hekimi.</summary>
+    public async Task<IslemSonucu<Randevu>> MuayeneNotuKaydetAsync(int randevuId, string? muayeneNotu, IslemYapan yapan)
+    {
+        if (NotHatasi(muayeneNotu) is { } notHatasi) return IslemSonucu<Randevu>.Hatali(notHatasi);
+
+        var randevu = await context.Randevular.FirstOrDefaultAsync(r => r.Id == randevuId);
+        if (randevu is null || !HekimVeyaAdmin(randevu, yapan)) return IslemSonucu<Randevu>.Yok("Randevu bulunamadı.");
+        if (randevu.Durum != RandevuDurumu.Tamamlandi)
+            return IslemSonucu<Randevu>.Hatali("Muayene notu yalnızca tamamlanmış randevulara girilebilir.");
+
+        randevu.MuayeneNotu = NotuTemizle(muayeneNotu);
+        await context.SaveChangesAsync();
+        return IslemSonucu<Randevu>.Tamam(randevu);
+    }
+
+    public const int MuayeneNotuUzunlugu = 2000;
+
+    private static string? NotHatasi(string? not) =>
+        not?.Trim().Length > MuayeneNotuUzunlugu ? $"Muayene notu en fazla {MuayeneNotuUzunlugu} karakter olabilir." : null;
+
+    private static string? NotuTemizle(string? not) => string.IsNullOrWhiteSpace(not) ? null : not.Trim();
+
     private static bool HekimVeyaAdmin(Randevu r, IslemYapan y) => y.Admin || (y.VeterinerId is { } id && r.VeterinerId == id);
     private static bool SahipVeyaAdmin(Randevu r, IslemYapan y) => y.Admin || r.EvcilHayvan!.SahipId == y.KullaniciId;
 
     private async Task<IslemSonucu<Randevu>> DurumDegistir(int randevuId, IslemYapan yapan, RandevuDurumu yeniDurum,
-        RandevuDurumu[] izinliEskiDurumlar, Func<Randevu, IslemYapan, bool> yetkili, Func<Randevu, string?>? ekKontrol = null)
+        RandevuDurumu[] izinliEskiDurumlar, Func<Randevu, IslemYapan, bool> yetkili, Func<Randevu, string?>? ekKontrol = null,
+        Action<Randevu>? ekDegisiklik = null)
     {
         var randevu = await context.Randevular
             .Include(r => r.EvcilHayvan)
@@ -332,6 +370,7 @@ public class RandevuServisi(ApplicationDbContext context)
         if (ekKontrol?.Invoke(randevu) is { } hata) return IslemSonucu<Randevu>.Hatali(hata);
 
         randevu.Durum = yeniDurum;
+        ekDegisiklik?.Invoke(randevu);
         await context.SaveChangesAsync();
         return IslemSonucu<Randevu>.Tamam(randevu);
     }

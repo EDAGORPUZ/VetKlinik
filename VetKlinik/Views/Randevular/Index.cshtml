@@ -30,6 +30,10 @@
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <ul class="nav nav-pills">
+        @if (!uye)
+        {
+            <li class="nav-item"><a class="@SekmeSinifi("bekleyen")" asp-action="Index" asp-route-filtre="bekleyen">Onay Bekleyen</a></li>
+        }
         <li class="nav-item"><a class="@SekmeSinifi("gelecek")" asp-action="Index" asp-route-filtre="gelecek" asp-route-durum="@durum">Yaklaşan</a></li>
         <li class="nav-item"><a class="@SekmeSinifi("gecmis")" asp-action="Index" asp-route-filtre="gecmis" asp-route-durum="@durum">Geçmiş</a></li>
         <li class="nav-item"><a class="@SekmeSinifi("tumu")" asp-action="Index" asp-route-filtre="tumu" asp-route-durum="@durum">Tümü</a></li>
@@ -93,7 +97,20 @@ else
                     }
                     <td class="text-end text-nowrap">@r.Ucret.ToString("0.##") TL</td>
                     <td><partial name="_RandevuDurumu" model="r.Durum" /></td>
-                    <td class="text-end">
+                    <td class="text-end text-nowrap">
+                        @if (!uye && r.Durum == RandevuDurumu.Bekliyor)
+                        {
+                            if (r.BaslangicZamani > DateTime.Now)
+                            {
+                                <form asp-action="Onayla" asp-route-id="@r.Id" asp-route-donus="liste" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-success">Onayla</button>
+                                </form>
+                            }
+                            <form asp-action="Reddet" asp-route-id="@r.Id" asp-route-donus="liste" method="post" class="d-inline"
+                                  onsubmit="return confirm('Randevu reddedilsin mi?')">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Reddet</button>
+                            </form>
+                        }
                         <a asp-action="Details" asp-route-id="@r.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
                     </td>
                 </tr>

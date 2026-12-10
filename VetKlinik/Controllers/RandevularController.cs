@@ -67,12 +67,14 @@ public class RandevularController(
         sorgu = filtre switch
         {
             "gecmis" => sorgu.Where(r => r.BaslangicZamani < simdi),
+            // Hekim/Admin için onay bekleyenler; saati geçmiş olanlar da görünsün ki reddedilebilsin.
+            "bekleyen" => sorgu.Where(r => r.Durum == RandevuDurumu.Bekliyor),
             "tumu" => sorgu,
             _ => sorgu.Where(r => r.BaslangicZamani >= simdi)
         };
         if (durum is not null) sorgu = sorgu.Where(r => r.Durum == durum);
 
-        var randevular = filtre == "gelecek"
+        var randevular = filtre is "gelecek" or "bekleyen"
             ? await sorgu.OrderBy(r => r.BaslangicZamani).ToListAsync()
             : await sorgu.OrderByDescending(r => r.BaslangicZamani).ToListAsync();
 
@@ -224,6 +226,52 @@ public class RandevularController(
         if (sonuc.Basarili) TempData["Mesaj"] = "Randevu iptal edildi.";
         else TempData["Hata"] = sonuc.Hata;
         return RedirectToAction(nameof(Details), new { id });
+    }
+
+    // POST: Randevular/Onayla/5
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = Roller.Admin + "," + Roller.Veteriner)]
+    public async Task<IActionResult> Onayla(int id, string? donus) =>
+        SonucuGoster(await randevuServisi.OnaylaAsync(id, await IslemYapanAsync()), "Randevu onaylandı.", id, donus);
+
+    // POST: Randevular/Reddet/5
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = Roller.Admin + "," + Roller.Veteriner)]
+    public async Task<IActionResult> Reddet(int id, string? donus) =>
+        SonucuGoster(await randevuServisi.ReddetAsync(id, await IslemYapanAsync()), "Randevu reddedildi.", id, donus);
+
+    // POST: Randevular/Tamamla/5
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = Roller.Admin + "," + Roller.Veteriner)]
+    public async Task<IActionResult> Tamamla(int id, string? muayeneNotu) =>
+        SonucuGoster(await randevuServisi.TamamlaAsync(id, muayeneNotu, await IslemYapanAsync()),
+            "Randevu tamamlandı olarak işaretlendi.", id, null);
+
+    // POST: Randevular/MuayeneNotu/5
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    [Authorize(Roles = Roller.Admin + "," + Roller.Veteriner)]
+    public async Task<IActionResult> MuayeneNotu(int id, string? muayeneNotu) =>
+        SonucuGoster(await randevuServisi.MuayeneNotuKaydetAsync(id, muayeneNotu, await IslemYapanAsync()),
+            "Muayene notu kaydedildi.", id, null);
+
+    /// <summary>
+    /// Servis sonucunu mesaj olarak gösterip detay sayfasına (veya listeden gelindiyse "Onay Bekleyen" listesine) döner.
+    /// Yetkisiz kullanıcı için servis "bulunamadı" döndüğünden 404 verilir.
+    /// </summary>
+    private IActionResult SonucuGoster(IslemSonucu<Randevu> sonuc, string basariMesaji, int id, string? donus)
+    {
+        if (sonuc.Bulunamadi) return NotFound();
+
+        if (sonuc.Basarili) TempData["Mesaj"] = basariMesaji;
+        else TempData["Hata"] = sonuc.Hata;
+
+        return donus == "liste"
+            ? RedirectToAction(nameof(Index), new { filtre = "bekleyen" })
+            : RedirectToAction(nameof(Details), new { id });
     }
 
     // GET: Randevular/Delete/5
