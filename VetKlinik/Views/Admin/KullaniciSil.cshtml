@@ -1,0 +1,22 @@
+@model Microsoft.AspNetCore.Identity.IdentityUser
+@{
+    ViewData["Title"] = "Kullanıcıyı Sil";
+    var hayvanSayisi = (int)(ViewBag.HayvanSayisi ?? 0);
+    var randevuSayisi = (int)(ViewBag.RandevuSayisi ?? 0);
+}
+
+<h1 class="h3">Kullanıcıyı Sil</h1>
+
+<p><strong>@Model.Email</strong> hesabını silmek istediğinize emin misiniz? Bu işlem geri alınamaz.</p>
+
+@if (hayvanSayisi > 0)
+{
+    <div class="alert alert-warning">
+        Hesapla birlikte @hayvanSayisi evcil hayvan, bu hayvanların aşı kayıtları ve @randevuSayisi randevu da kalıcı olarak silinecek.
+    </div>
+}
+
+<form asp-action="KullaniciSil" asp-route-id="@Model.Id" method="post">
+    <button type="submit" class="btn btn-danger">Sil</button>
+    <a asp-action="Kullanicilar" class="btn btn-secondary">Vazgeç</a>
+</form>

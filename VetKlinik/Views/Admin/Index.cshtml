@@ -1,0 +1,147 @@
+@using VetKlinik.Models.Entities
+@model VetKlinik.Models.ViewModels.AdminPaneliModel
+@{
+    ViewData["Title"] = "Admin Paneli";
+}
+
+<h1 class="h3">Admin Paneli</h1>
+
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-warning">@hata</div>
+}
+
+@* Özet kartları: her kart ilgili yönetim sayfasına gider. *@
+<div class="row g-3 my-2">
+    <div class="col-6 col-md-4 col-xl-2">
+        <a asp-action="Kullanicilar" class="card text-decoration-none h-100">
+            <div class="card-body">
+                <div class="text-muted small">Üye</div>
+                <div class="fs-3 fw-semibold">@Model.UyeSayisi</div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <a asp-controller="Veterinerler" asp-action="Index" class="card text-decoration-none h-100">
+            <div class="card-body">
+                <div class="text-muted small">Veteriner</div>
+                <div class="fs-3 fw-semibold">@Model.VeterinerSayisi</div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <a asp-controller="EvcilHayvanlar" asp-action="Index" class="card text-decoration-none h-100">
+            <div class="card-body">
+                <div class="text-muted small">Evcil Hayvan</div>
+                <div class="fs-3 fw-semibold">@Model.HayvanSayisi</div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <a asp-controller="Randevular" asp-action="Index" asp-route-filtre="gelecek" class="card text-decoration-none h-100">
+            <div class="card-body">
+                <div class="text-muted small">Bugünkü Randevu</div>
+                <div class="fs-3 fw-semibold">@Model.BugunkuRandevuSayisi</div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <a asp-controller="Randevular" asp-action="Index" asp-route-filtre="bekleyen" class="card text-decoration-none h-100 @(Model.OnayBekleyenSayisi > 0 ? "border-warning" : "")">
+            <div class="card-body">
+                <div class="text-muted small">Onay Bekleyen</div>
+                <div class="fs-3 fw-semibold">@Model.OnayBekleyenSayisi</div>
+            </div>
+        </a>
+    </div>
+    <div class="col-6 col-md-4 col-xl-2">
+        <a asp-controller="AsiKayitlari" asp-action="Index" asp-route-durum="gecikmis" class="card text-decoration-none h-100 @(Model.GecikmisAsiSayisi > 0 ? "border-danger" : "")">
+            <div class="card-body">
+                <div class="text-muted small">Gecikmiş Aşı</div>
+                <div class="fs-3 fw-semibold">@Model.GecikmisAsiSayisi</div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+    <a asp-controller="Hizmetler" asp-action="Index" class="btn btn-outline-secondary btn-sm">Hizmetleri Yönet</a>
+    <a asp-controller="Veterinerler" asp-action="Index" class="btn btn-outline-secondary btn-sm">Veterinerleri Yönet</a>
+    <a asp-controller="CalismaSaatleri" asp-action="Edit" class="btn btn-outline-secondary btn-sm">Çalışma Saatleri</a>
+    <a asp-controller="Randevular" asp-action="Index" asp-route-filtre="tumu" class="btn btn-outline-secondary btn-sm">Tüm Randevular</a>
+    <a asp-action="Kullanicilar" class="btn btn-outline-secondary btn-sm">Kullanıcılar</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-2">
+            <h2 class="h5 mb-0">Hizmet Bazında Randevu ve Ciro</h2>
+            <form method="get" asp-action="Index" class="d-flex flex-wrap gap-2 align-items-end">
+                <div>
+                    <label for="baslangic" class="form-label small mb-0">Başlangıç</label>
+                    <input type="date" id="baslangic" name="baslangic" value="@Model.RaporBaslangic.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+                </div>
+                <div>
+                    <label for="bitis" class="form-label small mb-0">Bitiş</label>
+                    <input type="date" id="bitis" name="bitis" value="@Model.RaporBitis.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+                </div>
+                <button type="submit" class="btn btn-sm btn-primary">Göster</button>
+            </form>
+        </div>
+        <p class="text-muted small">
+            @Model.RaporBaslangic.ToString("dd.MM.yyyy") - @Model.RaporBitis.ToString("dd.MM.yyyy") arası.
+            Reddedilen ve iptal edilen randevular sayılmaz; ciroya yalnızca tamamlanan randevular girer.
+        </p>
+        <table class="table table-sm align-middle">
+            <thead>
+                <tr>
+                    <th>Hizmet</th>
+                    <th class="text-end">Randevu</th>
+                    <th class="text-end">Tamamlanan</th>
+                    <th class="text-end">Ciro</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model.HizmetRaporu)
+                {
+                    <tr class="@(s.Randevu == 0 ? "text-muted" : "")">
+                        <td>@s.HizmetAdi</td>
+                        <td class="text-end">@s.Randevu</td>
+                        <td class="text-end">@s.Tamamlanan</td>
+                        <td class="text-end text-nowrap">@s.Ciro.ToString("0.##") TL</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr class="fw-semibold">
+                    <td>Toplam</td>
+                    <td class="text-end">@Model.HizmetRaporu.Sum(s => s.Randevu)</td>
+                    <td class="text-end">@Model.ToplamTamamlanan</td>
+                    <td class="text-end text-nowrap">@Model.ToplamCiro.ToString("0.##") TL</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    <div class="col-lg-5">
+        <h2 class="h5">Bugünün Randevuları</h2>
+        @if (Model.BugunkuRandevular.Count == 0)
+        {
+            <p class="text-muted">Bugün randevu yok.</p>
+        }
+        else
+        {
+            <div class="list-group">
+                @foreach (var r in Model.BugunkuRandevular)
+                {
+                    <a asp-controller="Randevular" asp-action="Details" asp-route-id="@r.Id" class="list-group-item list-group-item-action">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-semibold">@r.BaslangicZamani.ToString("HH:mm") - @r.BitisZamani.ToString("HH:mm")</span>
+                            <partial name="_RandevuDurumu" model="r.Durum" />
+                        </div>
+                        <div class="small">@r.EvcilHayvan?.Ad · @r.Hizmet?.Ad · @r.Veteriner?.AdSoyad</div>
+                    </a>
+                }
+            </div>
+        }
+    </div>
+</div>

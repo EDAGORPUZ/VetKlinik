@@ -1,0 +1,68 @@
+@model List<VetKlinik.Models.ViewModels.KullaniciSatiri>
+@{
+    ViewData["Title"] = "Kullanıcılar";
+    var arama = ViewBag.Arama as string;
+    string RolAdi(string rol) => rol == Roller.Uye ? "Üye" : rol;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Kullanıcılar</h1>
+    <a asp-action="Index" class="btn btn-outline-secondary btn-sm">Admin Paneline Dön</a>
+</div>
+
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success">@mesaj</div>
+}
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger">@hata</div>
+}
+
+<form method="get" asp-action="Kullanicilar" class="d-flex gap-2 mb-3" style="max-width: 420px">
+    <input type="search" name="arama" value="@arama" class="form-control form-control-sm" placeholder="E-posta ile ara" />
+    <button type="submit" class="btn btn-sm btn-outline-primary">Ara</button>
+</form>
+
+@if (Model.Count == 0)
+{
+    <p class="text-muted">Kullanıcı bulunamadı.</p>
+}
+else
+{
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>E-posta</th>
+                <th>Rol</th>
+                <th class="text-end">Hayvan</th>
+                <th>Bağlı Hekim</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var k in Model)
+            {
+                var uye = k.Roller.Contains(Roller.Uye) && !k.Roller.Contains(Roller.Admin) && k.HekimAdi is null;
+                <tr>
+                    <td>@k.Eposta</td>
+                    <td>
+                        @foreach (var r in k.Roller)
+                        {
+                            <span class="badge @(r == Roller.Admin ? "bg-dark" : r == Roller.Veteriner ? "bg-info text-dark" : "bg-secondary") me-1">@RolAdi(r)</span>
+                        }
+                    </td>
+                    <td class="text-end">@k.HayvanSayisi</td>
+                    <td>@(k.HekimAdi ?? "-")</td>
+                    <td class="text-end">
+                        @if (uye)
+                        {
+                            <a asp-action="KullaniciSil" asp-route-id="@k.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <p class="text-muted small">Hekim hesapları Veterinerler sayfasından yönetilir; admin hesapları silinemez.</p>
+}
