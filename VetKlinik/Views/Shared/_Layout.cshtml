@@ -43,6 +43,9 @@
                             <li class="nav-item">
                                 <a class="nav-link text-dark" asp-area="" asp-controller="Randevular" asp-action="Index">@(User.IsInRole(Roller.Uye) ? "Randevularım" : "Randevular")</a>
                             </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="McpErisim" asp-action="Index">Asistan (MCP)</a>
+                            </li>
                             @if (User.IsInRole(Roller.Admin))
                             {
                                 <li class="nav-item">

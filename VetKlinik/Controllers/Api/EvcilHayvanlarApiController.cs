@@ -64,26 +64,6 @@ public class EvcilHayvanlarApiController(ApplicationDbContext context, IslemYapa
             .FirstOrDefaultAsync(e => e.Id == id);
         if (hayvan is null) return Bulunamadi($"{id} numaralı evcil hayvan bulunamadı.");
 
-        return AsiTakvimiOlustur(hayvan);
-    }
-
-    /// <summary>Aşı takvimi DTO'su; MCP aracı da aynı sonucu döndürsün diye ayrı tutuldu.</summary>
-    public static AsiTakvimiDto AsiTakvimiOlustur(EvcilHayvan hayvan)
-    {
-        var bugun = DateOnly.FromDateTime(DateTime.Today);
-        var yenisiYapilanlar = Models.AsiTakvimi.YenisiYapilanlar(hayvan.AsiKayitlari);
-
-        var kayitlar = hayvan.AsiKayitlari
-            .OrderByDescending(a => a.YapildigiTarih).ThenBy(a => a.AsiAdi)
-            .Select(a => new AsiKaydiDto(a.Id, a.AsiAdi, a.YapildigiTarih, a.SonrakiDozTarihi,
-                Models.AsiTakvimi.Durum(a, bugun, yenisiYapilanlar.Contains(a.Id))))
-            .ToList();
-
-        return new AsiTakvimiDto(
-            hayvan.Id,
-            hayvan.Ad,
-            kayitlar,
-            kayitlar.Where(a => a.Durum == AsiDozDurumu.Yaklasiyor).OrderBy(a => a.SonrakiDozTarihi).ToList(),
-            kayitlar.Where(a => a.Durum == AsiDozDurumu.Gecikmis).OrderBy(a => a.SonrakiDozTarihi).ToList());
+        return Models.AsiTakvimi.DtoOlustur(hayvan);
     }
 }

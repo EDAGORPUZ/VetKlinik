@@ -1,3 +1,4 @@
+using VetKlinik.Models.Dto;
 using VetKlinik.Models.Entities;
 
 namespace VetKlinik.Models;
@@ -36,5 +37,28 @@ public static class AsiTakvimi
         if (sonraki < bugun) return AsiDozDurumu.Gecikmis;
         if (sonraki <= bugun.AddDays(YaklasanGunSayisi)) return AsiDozDurumu.Yaklasiyor;
         return AsiDozDurumu.Ileride;
+    }
+
+    /// <summary>
+    /// Bir hayvanın aşı geçmişi, yaklaşan (30 gün) ve gecikmiş dozları. REST API ve MCP aracı aynı sonucu döndürür.
+    /// Hayvanın AsiKayitlari yüklenmiş olmalıdır.
+    /// </summary>
+    public static AsiTakvimiDto DtoOlustur(EvcilHayvan hayvan)
+    {
+        var bugun = DateOnly.FromDateTime(DateTime.Today);
+        var yenisiYapilanlar = YenisiYapilanlar(hayvan.AsiKayitlari);
+
+        var kayitlar = hayvan.AsiKayitlari
+            .OrderByDescending(a => a.YapildigiTarih).ThenBy(a => a.AsiAdi)
+            .Select(a => new AsiKaydiDto(a.Id, a.AsiAdi, a.YapildigiTarih, a.SonrakiDozTarihi,
+                Durum(a, bugun, yenisiYapilanlar.Contains(a.Id))))
+            .ToList();
+
+        return new AsiTakvimiDto(
+            hayvan.Id,
+            hayvan.Ad,
+            kayitlar,
+            kayitlar.Where(a => a.Durum == AsiDozDurumu.Yaklasiyor).OrderBy(a => a.SonrakiDozTarihi).ToList(),
+            kayitlar.Where(a => a.Durum == AsiDozDurumu.Gecikmis).OrderBy(a => a.SonrakiDozTarihi).ToList());
     }
 }

@@ -1,0 +1,116 @@
+@model List<VetKlinik.Models.Entities.McpErisimAnahtari>
+@{
+    ViewData["Title"] = "Yapay Zekâ Asistanı (MCP)";
+    var adres = (string)ViewBag.McpAdresi;
+    var yeniAnahtar = TempData["YeniAnahtar"] as string;
+    var ornekAnahtar = yeniAnahtar ?? "vk_...";
+}
+
+<h1 class="h3">Yapay Zekâ Asistanı (MCP)</h1>
+<p class="text-muted">
+    Claude Desktop, VS Code gibi bir yapay zekâ asistanını VetKlinik'e bağlayarak
+    "Pamuk'un bir sonraki aşısı ne zaman?" gibi soruları doğrudan buradan yanıtlatabilirsiniz.
+    Asistan yalnızca sizin hesabınızın görebildiği verilere erişir.
+</p>
+
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success">@mesaj</div>
+}
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger">@hata</div>
+}
+@if (yeniAnahtar is not null)
+{
+    <div class="alert alert-warning">
+        <div class="fw-semibold mb-1">Yeni anahtarınız (yalnızca şimdi gösterilir, bir yere kaydedin):</div>
+        <code class="user-select-all fs-6">@yeniAnahtar</code>
+        <div class="small mt-1">Bu anahtar hesabınız adına işlem yapabilir (ör. randevu oluşturma); kimseyle paylaşmayın.</div>
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <h2 class="h5">Anahtarlarım</h2>
+        @if (Model.Count == 0)
+        {
+            <p class="text-muted">Henüz anahtarınız yok.</p>
+        }
+        else
+        {
+            <table class="table table-sm align-middle">
+                <thead>
+                    <tr>
+                        <th>Ad</th>
+                        <th>Anahtar</th>
+                        <th>Oluşturulma</th>
+                        <th>Son Kullanım</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var a in Model)
+                    {
+                        <tr>
+                            <td>@a.Ad</td>
+                            <td><code>@a.OnEk…</code></td>
+                            <td class="small">@a.OlusturulmaTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td class="small">@(a.SonKullanimTarihi?.ToString("dd.MM.yyyy HH:mm") ?? "-")</td>
+                            <td class="text-end">
+                                <form asp-action="Sil" asp-route-id="@a.Id" method="post" onsubmit="return confirm('Anahtar iptal edilsin mi?')">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">İptal Et</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+
+        <form asp-action="Olustur" method="post" class="d-flex gap-2" style="max-width: 420px">
+            <input type="text" name="ad" class="form-control" placeholder="Anahtar adı (ör. Claude Desktop)" maxlength="50" required />
+            <button type="submit" class="btn btn-primary text-nowrap">Anahtar Oluştur</button>
+        </form>
+
+        <h2 class="h5 mt-4">Araçlar</h2>
+        <ul class="small">
+            <li><code>hizmetleri_listele</code> — hizmetler, süre ve ücretleri</li>
+            <li><code>uygun_saatler(hizmetId, tarih)</code> — o gün boş olan hekim ve saatler</li>
+            <li><code>asi_takvimi(hayvanAdi)</code> — hayvanın geçmiş, yaklaşan ve gecikmiş aşıları</li>
+            <li><code>randevularim</code> — yaklaşan randevular</li>
+            <li><code>randevu_olustur(hayvanAdi, hizmetId, veterinerId, tarih, saat)</code> — "Bekliyor" durumunda randevu oluşturur; uygun değilse nedenini söyler (yalnızca üyeler)</li>
+        </ul>
+    </div>
+
+    <div class="col-lg-6">
+        <h2 class="h5">Bağlantı</h2>
+        <p class="small mb-1">Sunucu adresi (Streamable HTTP):</p>
+        <pre class="bg-light border rounded p-2 small"><code>@adres</code></pre>
+
+        <p class="small mb-1"><strong>VS Code</strong> — <code>.vscode/mcp.json</code>:</p>
+        <pre class="bg-light border rounded p-2 small"><code>{
+  "servers": {
+    "vetklinik": {
+      "type": "http",
+      "url": "@adres",
+      "headers": { "Authorization": "Bearer @ornekAnahtar" }
+    }
+  }
+}</code></pre>
+
+        <p class="small mb-1"><strong>Claude Desktop</strong> — <code>claude_desktop_config.json</code> (mcp-remote köprüsüyle):</p>
+        <pre class="bg-light border rounded p-2 small"><code>{
+  "mcpServers": {
+    "vetklinik": {
+      "command": "npx",
+      "args": ["mcp-remote", "@adres",
+               "--header", "Authorization: Bearer @ornekAnahtar"]
+    }
+  }
+}</code></pre>
+
+        <p class="small mb-1"><strong>MCP Inspector</strong> — <code>npx @@modelcontextprotocol/inspector</code> çalıştırın;
+            Transport: <em>Streamable HTTP</em>, URL: yukarıdaki adres, Authentication başlığı: <code>Bearer @ornekAnahtar</code>.</p>
+    </div>
+</div>

@@ -1,6 +1,10 @@
 using System.Globalization;
+using System.Text.Encodings.Web;
+using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
@@ -69,6 +73,23 @@ builder.Services.AddScoped<RandevuServisi>();
 builder.Services.AddScoped<RaporServisi>();
 builder.Services.AddScoped<IslemYapanServisi>();
 
+// MCP sunucusu: yapay zekâ asistanı (Claude Desktop, VS Code, MCP Inspector) /mcp ucuna kişisel erişim anahtarıyla bağlanır.
+// Anahtar "Authorization: Bearer vk_..." başlığında gönderilir; araçlar anahtarın sahibi adına çalışır.
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddAuthentication()
+    .AddScheme<AuthenticationSchemeOptions, McpAnahtarKimlikDogrulama>(McpAnahtarKimlikDogrulama.SemaAdi, null);
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy("Mcp", p => p.AddAuthenticationSchemes(McpAnahtarKimlikDogrulama.SemaAdi).RequireAuthenticatedUser());
+builder.Services.AddMcpServer(o => o.ServerInfo = new() { Name = "VetKlinik", Version = "1.0.0" })
+    .WithHttpTransport(o => o.Stateless = true)
+    // Türkçe karakterler "\u015F" gibi kaçış kodlarına çevrilmeden yazılsın; asistan cevabı doğrudan okuyabilsin.
+    .WithTools<VetKlinikMcpAraclari>(new JsonSerializerOptions(JsonSerializerDefaults.Web)
+    {
+        TypeInfoResolver = new DefaultJsonTypeInfoResolver(),
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+        Converters = { new JsonStringEnumConverter() }
+    });
+
 var app = builder.Build();
 
 // Migration'ları uygula, rolleri ve admin kullanıcısını oluştur.
@@ -118,6 +139,8 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
+
+app.MapMcp("/mcp").RequireAuthorization("Mcp");
 
 app.MapRazorPages()
    .WithStaticAssets();

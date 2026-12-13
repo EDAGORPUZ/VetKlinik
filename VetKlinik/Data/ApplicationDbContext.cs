@@ -14,6 +14,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<AsiKaydi> AsiKayitlari => Set<AsiKaydi>();
     public DbSet<Randevu> Randevular => Set<Randevu>();
     public DbSet<CalismaSaati> CalismaSaatleri => Set<CalismaSaati>();
+    public DbSet<McpErisimAnahtari> McpErisimAnahtarlari => Set<McpErisimAnahtari>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -76,6 +77,13 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             r.Ignore(x => x.BitisZamani);
             // Çakışma kontrolü hekim + tarih üzerinden sorgulanacağı için indeks eklenir.
             r.HasIndex(x => new { x.VeterinerId, x.BaslangicZamani });
+        });
+
+        // MCP erişim anahtarları: kullanıcı silinince anahtarları da silinir; özet tekil ve aranabilir.
+        builder.Entity<McpErisimAnahtari>(a =>
+        {
+            a.HasOne(x => x.Kullanici).WithMany().HasForeignKey(x => x.KullaniciId).OnDelete(DeleteBehavior.Cascade);
+            a.HasIndex(x => x.AnahtarOzeti).IsUnique();
         });
 
         // Her gün için tek çalışma saati kaydı olabilir.
