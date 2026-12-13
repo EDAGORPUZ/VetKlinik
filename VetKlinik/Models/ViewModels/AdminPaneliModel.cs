@@ -25,7 +25,7 @@ public class AdminPaneliModel
 
 /// <param name="Randevu">Aralıktaki geçerli randevular (reddedilen ve iptal edilenler hariç).</param>
 /// <param name="Tamamlanan">Tamamlanan randevular; ciro yalnızca bunlardan hesaplanır.</param>
-public record HizmetRaporSatiri(string HizmetAdi, int Randevu, int Tamamlanan, decimal Ciro);
+public record HizmetRaporSatiri(int HizmetId, string HizmetAdi, int Randevu, int Tamamlanan, decimal Ciro);
 
 /// <summary>Kullanıcı listesindeki bir satır.</summary>
 public record KullaniciSatiri(string Id, string Eposta, IReadOnlyList<string> Roller, int HayvanSayisi, string? HekimAdi);

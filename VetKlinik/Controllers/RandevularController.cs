@@ -23,23 +23,13 @@ namespace VetKlinik.Controllers;
 public class RandevularController(
     ApplicationDbContext context,
     UserManager<IdentityUser> kullaniciYoneticisi,
-    RandevuServisi randevuServisi) : Controller
+    RandevuServisi randevuServisi,
+    IslemYapanServisi islemYapanServisi) : Controller
 {
     private string KullaniciId => kullaniciYoneticisi.GetUserId(User)!;
 
-    /// <summary>Servise verilecek kullanıcı bilgisi. Hekim hesabıysa bağlı olduğu hekim kaydı da bulunur.</summary>
-    private async Task<IslemYapan> IslemYapanAsync()
-    {
-        int? veterinerId = null;
-        if (User.IsInRole(Roller.Veteriner))
-        {
-            veterinerId = await context.Veterinerler
-                .Where(v => v.KullaniciId == KullaniciId)
-                .Select(v => (int?)v.Id)
-                .FirstOrDefaultAsync();
-        }
-        return new IslemYapan(KullaniciId, User.IsInRole(Roller.Admin), veterinerId);
-    }
+    /// <summary>Servise verilecek kullanıcı bilgisi (hekim hesabıysa bağlı hekim kaydı dahil).</summary>
+    private Task<IslemYapan> IslemYapanAsync() => islemYapanServisi.OlusturAsync(User);
 
     /// <summary>Kullanıcının görmeye yetkili olduğu randevular. Tüm sorgular buradan başlar.</summary>
     private IQueryable<Randevu> GorulebilenRandevular(IslemYapan yapan)

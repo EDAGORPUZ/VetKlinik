@@ -1,4 +1,6 @@
 using System.Globalization;
+using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
@@ -30,10 +32,42 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
     })
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
-builder.Services.AddControllersWithViews();
+// API cevaplarında enum'lar sayı yerine ad olarak yazılır ("Bekliyor", "Onaylandi"...).
+builder.Services.AddControllersWithViews()
+    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()))
+    .ConfigureApiBehaviorOptions(o =>
+    {
+        // API'de doğrulama hatası olursa 400 ve Türkçe başlıklı "problem details" döner.
+        o.InvalidModelStateResponseFactory = c =>
+        {
+            var problem = new ValidationProblemDetails(c.ModelState)
+            {
+                Title = "Gönderilen veriler geçersiz.",
+                Status = StatusCodes.Status400BadRequest
+            };
+            return new BadRequestObjectResult(problem) { ContentTypes = { "application/problem+json" } };
+        };
+    });
+
+// /api altındaki isteklerde oturum yoksa giriş sayfasına yönlendirmek yerine 401, yetki yoksa 403 döner.
+builder.Services.ConfigureApplicationCookie(o =>
+{
+    o.Events.OnRedirectToLogin = c => ApiIstegiMi(c.Request) ? DurumKoduYaz(c.Response, 401) : Yonlendir(c);
+    o.Events.OnRedirectToAccessDenied = c => ApiIstegiMi(c.Request) ? DurumKoduYaz(c.Response, 403) : Yonlendir(c);
+
+    static bool ApiIstegiMi(HttpRequest r) => r.Path.StartsWithSegments("/api");
+    static Task DurumKoduYaz(HttpResponse r, int kod) { r.StatusCode = kod; return Task.CompletedTask; }
+    static Task Yonlendir(Microsoft.AspNetCore.Authentication.RedirectContext<Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationOptions> c)
+    {
+        c.Response.Redirect(c.RedirectUri);
+        return Task.CompletedTask;
+    }
+});
 
 // Randevu iş kuralları (çakışma, müsaitlik, uygun saatler) tek serviste; MVC, API ve MCP bunu kullanır.
 builder.Services.AddScoped<RandevuServisi>();
+builder.Services.AddScoped<RaporServisi>();
+builder.Services.AddScoped<IslemYapanServisi>();
 
 var app = builder.Build();
 

@@ -6,6 +6,7 @@ using VetKlinik.Data;
 using VetKlinik.Models;
 using VetKlinik.Models.Entities;
 using VetKlinik.Models.ViewModels;
+using VetKlinik.Services;
 
 namespace VetKlinik.Controllers;
 
@@ -18,10 +19,10 @@ namespace VetKlinik.Controllers;
 public class AdminController(
     ApplicationDbContext context,
     UserManager<IdentityUser> kullaniciYoneticisi,
+    RaporServisi raporServisi,
     IWebHostEnvironment ortam) : Controller
 {
-    private static readonly RandevuDurumu[] GecerliDurumlar =
-        [RandevuDurumu.Bekliyor, RandevuDurumu.Onaylandi, RandevuDurumu.Tamamlandi];
+    private static readonly RandevuDurumu[] GecerliDurumlar = RaporServisi.GecerliDurumlar;
 
     // GET: Admin?baslangic=2026-12-01&bitis=2026-12-31
     public async Task<IActionResult> Index(DateOnly? baslangic, DateOnly? bitis)
@@ -35,8 +36,6 @@ public class AdminController(
             (ilk, son) = (son, ilk);
         }
 
-        var aralikBas = ilk.ToDateTime(TimeOnly.MinValue);
-        var aralikSon = son.AddDays(1).ToDateTime(TimeOnly.MinValue);
         var bugunBas = DateTime.Today;
         var yarinBas = bugunBas.AddDays(1);
 
@@ -55,31 +54,8 @@ public class AdminController(
             RaporBitis = son
         };
 
-        // Hizmet bazında randevu sayısı ve ciro (LINQ ile gruplama). Ciroya yalnızca tamamlanan randevular girer;
-        // ücret randevu anında kopyalandığı için hizmetin fiyatı sonradan değişse de rapor doğru kalır.
-        var aralik = context.Randevular
-            .Where(r => r.BaslangicZamani >= aralikBas && r.BaslangicZamani < aralikSon && GecerliDurumlar.Contains(r.Durum));
-
-        var gruplar = await aralik
-            .GroupBy(r => r.HizmetId)
-            .Select(g => new
-            {
-                HizmetId = g.Key,
-                Randevu = g.Count(),
-                Tamamlanan = g.Count(r => r.Durum == RandevuDurumu.Tamamlandi),
-                Ciro = g.Where(r => r.Durum == RandevuDurumu.Tamamlandi).Sum(r => (double)r.Ucret)
-            })
-            .ToListAsync();
-
-        var hizmetAdlari = await context.Hizmetler.ToDictionaryAsync(h => h.Id, h => h.Ad);
-        model.HizmetRaporu = hizmetAdlari
-            .Select(h =>
-            {
-                var g = gruplar.FirstOrDefault(x => x.HizmetId == h.Key);
-                return new HizmetRaporSatiri(h.Value, g?.Randevu ?? 0, g?.Tamamlanan ?? 0, (decimal)(g?.Ciro ?? 0));
-            })
-            .OrderByDescending(s => s.Ciro).ThenByDescending(s => s.Randevu).ThenBy(s => s.HizmetAdi)
-            .ToList();
+        // Hizmet bazında randevu sayısı ve ciro; REST API ile aynı sorgu (RaporServisi).
+        model.HizmetRaporu = await raporServisi.HizmetRaporuAsync(ilk, son);
 
         model.BugunkuRandevular = await context.Randevular
             .AsNoTracking()
