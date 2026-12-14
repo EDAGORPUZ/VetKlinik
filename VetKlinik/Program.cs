@@ -112,6 +112,8 @@ var app = builder.Build();
 
 // Migration'ları uygula, rolleri ve admin kullanıcısını oluştur.
 await VeriTohumlayici.TohumlaAsync(app.Services);
+// Veritabanı boşsa örnek hekim, üye, hayvan, aşı ve randevu verileri eklenir (appsettings: OrnekVeri:Ekle).
+await OrnekVeriTohumlayici.EkleAsync(app.Services);
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
