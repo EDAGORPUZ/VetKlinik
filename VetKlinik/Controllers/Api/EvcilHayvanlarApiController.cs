@@ -15,15 +15,10 @@ namespace VetKlinik.Controllers.Api;
 /// </summary>
 [Authorize]
 [Route("api/evcil-hayvanlar")]
-public class EvcilHayvanlarApiController(ApplicationDbContext context, IslemYapanServisi islemYapanServisi) : ApiTemelController
+public class EvcilHayvanlarApiController(IslemYapanServisi islemYapanServisi, ErisimServisi erisim) : ApiTemelController
 {
-    private async Task<IQueryable<EvcilHayvan>> GorulebilenHayvanlar()
-    {
-        var yapan = await islemYapanServisi.OlusturAsync(User);
-        return yapan.Admin || User.IsInRole(Roller.Veteriner)
-            ? context.EvcilHayvanlar.AsNoTracking()
-            : context.EvcilHayvanlar.AsNoTracking().Where(e => e.SahipId == yapan.KullaniciId);
-    }
+    private async Task<IQueryable<EvcilHayvan>> GorulebilenHayvanlar() =>
+        erisim.GorulebilenHayvanlar(await islemYapanServisi.OlusturAsync(User)).AsNoTracking();
 
     /// <summary>GET /api/evcil-hayvanlar?tur=kedi&amp;ara=pati</summary>
     [HttpGet]

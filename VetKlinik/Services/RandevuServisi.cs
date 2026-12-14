@@ -8,7 +8,8 @@ namespace VetKlinik.Services;
 /// <param name="KullaniciId">Identity kullanıcı id'si.</param>
 /// <param name="Admin">Admin rolünde mi?</param>
 /// <param name="VeterinerId">Kullanıcı bir hekim hesabıysa o hekimin id'si.</param>
-public record IslemYapan(string KullaniciId, bool Admin, int? VeterinerId);
+/// <param name="HekimRolunde">Veteriner rolünde mi? (hekim kaydına bağlı olmasa bile)</param>
+public record IslemYapan(string KullaniciId, bool Admin, int? VeterinerId, bool HekimRolunde = false);
 
 public record RandevuIstegi(int EvcilHayvanId, int HizmetId, int VeterinerId, DateTime BaslangicZamani);
 
@@ -34,7 +35,7 @@ public record UygunHekim(int VeterinerId, string AdSoyad, IReadOnlyList<TimeOnly
 /// - Hekimin ve hayvanın aktif (Bekliyor / Onaylandı) randevularıyla çakışmamalı.
 /// - Randevu "Bekliyor" durumunda oluşur; süre ve ücret hizmetten kopyalanır.
 /// </summary>
-public class RandevuServisi(ApplicationDbContext context)
+public class RandevuServisi(ApplicationDbContext context, ErisimServisi erisim)
 {
     public const int IleriGunSiniri = 90;
 
@@ -56,8 +57,8 @@ public class RandevuServisi(ApplicationDbContext context)
     {
         // Hayvan yalnızca sahibi (veya Admin) tarafından randevuya eklenebilir.
         // Başkasının hayvanı "bulunamadı" olarak döner; kaydın varlığı belli edilmez.
-        var hayvan = await context.EvcilHayvanlar.AsNoTracking()
-            .FirstOrDefaultAsync(e => e.Id == istek.EvcilHayvanId && (yapan.Admin || e.SahipId == yapan.KullaniciId));
+        var hayvan = await erisim.DegistirilebilenHayvanlar(yapan).AsNoTracking()
+            .FirstOrDefaultAsync(e => e.Id == istek.EvcilHayvanId);
         if (hayvan is null) return IslemSonucu<Randevu>.Yok("Evcil hayvan bulunamadı.");
 
         var hizmet = await context.Hizmetler.AsNoTracking().FirstOrDefaultAsync(h => h.Id == istek.HizmetId);
@@ -350,8 +351,9 @@ public class RandevuServisi(ApplicationDbContext context)
 
     private static string? NotuTemizle(string? not) => string.IsNullOrWhiteSpace(not) ? null : not.Trim();
 
-    private static bool HekimVeyaAdmin(Randevu r, IslemYapan y) => y.Admin || (y.VeterinerId is { } id && r.VeterinerId == id);
-    private static bool SahipVeyaAdmin(Randevu r, IslemYapan y) => y.Admin || r.EvcilHayvan!.SahipId == y.KullaniciId;
+    // Yetki kuralları ErisimServisi'nde; burada yalnızca kısa adlarla kullanılır.
+    private static bool HekimVeyaAdmin(Randevu r, IslemYapan y) => ErisimServisi.RandevuyuYonetebilir(r, y);
+    private static bool SahipVeyaAdmin(Randevu r, IslemYapan y) => ErisimServisi.RandevuyuDegistirebilir(r, y);
 
     private async Task<IslemSonucu<Randevu>> DurumDegistir(int randevuId, IslemYapan yapan, RandevuDurumu yeniDurum,
         RandevuDurumu[] izinliEskiDurumlar, Func<Randevu, IslemYapan, bool> yetkili, Func<Randevu, string?>? ekKontrol = null,

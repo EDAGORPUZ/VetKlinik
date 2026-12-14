@@ -21,6 +21,7 @@ public class VetKlinikMcpAraclari(
     ApplicationDbContext context,
     RandevuServisi randevuServisi,
     IslemYapanServisi islemYapanServisi,
+    ErisimServisi erisim,
     IHttpContextAccessor httpBaglami)
 {
     private static readonly CultureInfo Tr = CultureInfo.GetCultureInfo("tr-TR");
@@ -118,13 +119,7 @@ public class VetKlinikMcpAraclari(
     public async Task<object> Randevularim()
     {
         var yapan = await islemYapanServisi.OlusturAsync(Kullanici);
-        var sorgu = context.Randevular.AsNoTracking().Where(r => r.BaslangicZamani >= DateTime.Today);
-        if (!yapan.Admin)
-        {
-            sorgu = yapan.VeterinerId is { } vetId
-                ? sorgu.Where(r => r.VeterinerId == vetId)
-                : sorgu.Where(r => r.EvcilHayvan!.SahipId == yapan.KullaniciId);
-        }
+        var sorgu = erisim.GorulebilenRandevular(yapan).AsNoTracking().Where(r => r.BaslangicZamani >= DateTime.Today);
 
         var liste = await sorgu
             .OrderBy(r => r.BaslangicZamani)
@@ -213,10 +208,9 @@ public class VetKlinikMcpAraclari(
         if (string.IsNullOrWhiteSpace(hayvanAdi)) return (null, "Hayvan adı boş olamaz.");
 
         var yapan = await islemYapanServisi.OlusturAsync(Kullanici);
-        var tumunuGorebilir = yapan.Admin || Kullanici.IsInRole(Roller.Veteriner);
+        var tumunuGorebilir = yapan.Admin || yapan.HekimRolunde;
 
-        var sorgu = context.EvcilHayvanlar.AsNoTracking().AsQueryable();
-        if (!tumunuGorebilir) sorgu = sorgu.Where(e => e.SahipId == yapan.KullaniciId);
+        var sorgu = erisim.GorulebilenHayvanlar(yapan).AsNoTracking();
         if (asilarlaBirlikte) sorgu = sorgu.Include(e => e.AsiKayitlari);
 
         // Türkçe büyük/küçük harf eşleştirmesi (İ/i, I/ı) veritabanında güvenilir olmadığından bellekte yapılır.
@@ -231,8 +225,8 @@ public class VetKlinikMcpAraclari(
 
         var mevcut = tumunuGorebilir
             ? ""
-            : " Kayıtlı hayvanlarınız: " + string.Join(", ", await context.EvcilHayvanlar
-                .Where(e => e.SahipId == yapan.KullaniciId).OrderBy(e => e.Ad).Select(e => e.Ad).ToListAsync());
+            : " Kayıtlı hayvanlarınız: " + string.Join(", ", await erisim.GorulebilenHayvanlar(yapan)
+                .OrderBy(e => e.Ad).Select(e => e.Ad).ToListAsync());
         return (null, $"\"{aranan}\" adında bir evcil hayvanınız bulunamadı.{mevcut}");
     }
 

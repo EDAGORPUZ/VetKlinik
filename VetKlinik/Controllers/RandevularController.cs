@@ -24,7 +24,8 @@ public class RandevularController(
     ApplicationDbContext context,
     UserManager<IdentityUser> kullaniciYoneticisi,
     RandevuServisi randevuServisi,
-    IslemYapanServisi islemYapanServisi) : Controller
+    IslemYapanServisi islemYapanServisi,
+    ErisimServisi erisim) : Controller
 {
     private string KullaniciId => kullaniciYoneticisi.GetUserId(User)!;
 
@@ -32,13 +33,7 @@ public class RandevularController(
     private Task<IslemYapan> IslemYapanAsync() => islemYapanServisi.OlusturAsync(User);
 
     /// <summary>Kullanıcının görmeye yetkili olduğu randevular. Tüm sorgular buradan başlar.</summary>
-    private IQueryable<Randevu> GorulebilenRandevular(IslemYapan yapan)
-    {
-        var sorgu = context.Randevular.AsQueryable();
-        if (yapan.Admin) return sorgu;
-        if (yapan.VeterinerId is { } vetId) return sorgu.Where(r => r.VeterinerId == vetId);
-        return sorgu.Where(r => r.EvcilHayvan!.SahipId == yapan.KullaniciId);
-    }
+    private IQueryable<Randevu> GorulebilenRandevular(IslemYapan yapan) => erisim.GorulebilenRandevular(yapan);
 
     // GET: Randevular?filtre=gelecek
     public async Task<IActionResult> Index(string? filtre, RandevuDurumu? durum)
@@ -196,14 +191,11 @@ public class RandevularController(
     }
 
     /// <summary>Değiştirme/iptal yetkisi olan randevu: hayvan sahibi veya Admin. Diğerleri için null (404).</summary>
-    private async Task<Randevu?> DegistirilebilirRandevu(int id)
-    {
-        var admin = User.IsInRole(Roller.Admin);
-        return await context.Randevular
+    private async Task<Randevu?> DegistirilebilirRandevu(int id) =>
+        await erisim.DegistirilebilenRandevular(await IslemYapanAsync())
             .AsNoTracking()
             .Include(r => r.EvcilHayvan)
-            .FirstOrDefaultAsync(r => r.Id == id && (admin || r.EvcilHayvan!.SahipId == KullaniciId));
-    }
+            .FirstOrDefaultAsync(r => r.Id == id);
 
     // POST: Randevular/Iptal/5
     [HttpPost]
@@ -314,8 +306,8 @@ public class RandevularController(
 
     private async Task SecenekleriDoldur(RandevuFormModel model)
     {
-        model.HayvanSecenekleri = await context.EvcilHayvanlar
-            .Where(e => e.SahipId == KullaniciId)
+        // Randevu alınabilecek hayvanlar: kullanıcının değiştirebildiği (kendi) hayvanları.
+        model.HayvanSecenekleri = await erisim.DegistirilebilenHayvanlar(await IslemYapanAsync())
             .OrderBy(e => e.Ad)
             .Select(e => new SelectListItem($"{e.Ad} ({e.Tur})", e.Id.ToString()))
             .ToListAsync();

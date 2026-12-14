@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
 using VetKlinik.Models;
 using VetKlinik.Models.Entities;
+using VetKlinik.Services;
 
 namespace VetKlinik.Controllers;
 
@@ -18,32 +19,27 @@ namespace VetKlinik.Controllers;
 [Authorize]
 public class AsiKayitlariController(
     ApplicationDbContext context,
-    UserManager<IdentityUser> kullaniciYoneticisi) : Controller
+    ErisimServisi erisim,
+    IslemYapanServisi islemYapanServisi) : Controller
 {
     private const string YonetimRolleri = Roller.Admin + "," + Roller.Veteriner;
 
-    private string KullaniciId => kullaniciYoneticisi.GetUserId(User)!;
-
-    private bool TumunuGorebilir => User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Veteriner);
+    /// <summary>İşlemi yapan kullanıcı (istek boyunca bir kez hesaplanır). Yetki kuralları ErisimServisi'nde.</summary>
+    private IslemYapan? yapan;
+    private async Task<IslemYapan> Yapan() => yapan ??= await islemYapanServisi.OlusturAsync(User);
 
     private static DateOnly Bugun => DateOnly.FromDateTime(DateTime.Today);
 
     /// <summary>Giriş yapan kullanıcının görmeye yetkili olduğu aşı kayıtları. Tüm sorgular buradan başlar.</summary>
-    private IQueryable<AsiKaydi> GorulebilenKayitlar() =>
-        TumunuGorebilir
-            ? context.AsiKayitlari
-            : context.AsiKayitlari.Where(a => a.EvcilHayvan!.SahipId == KullaniciId);
+    private async Task<IQueryable<AsiKaydi>> GorulebilenKayitlar() => erisim.GorulebilenAsiKayitlari(await Yapan());
 
-    private IQueryable<EvcilHayvan> GorulebilenHayvanlar() =>
-        TumunuGorebilir
-            ? context.EvcilHayvanlar
-            : context.EvcilHayvanlar.Where(e => e.SahipId == KullaniciId);
+    private async Task<IQueryable<EvcilHayvan>> GorulebilenHayvanlar() => erisim.GorulebilenHayvanlar(await Yapan());
 
     // GET: AsiKayitlari?durum=yaklasan&hayvanId=3
     /// <summary>Aşı takvimi: tüm kayıtlar veya yalnızca yaklaşan / gecikmiş dozlar.</summary>
     public async Task<IActionResult> Index(string? durum, int? hayvanId)
     {
-        var sorgu = GorulebilenKayitlar()
+        var sorgu = (await GorulebilenKayitlar())
             .AsNoTracking()
             .Include(a => a.EvcilHayvan).ThenInclude(e => e!.Sahip)
             .AsQueryable();
@@ -71,7 +67,7 @@ public class AsiKayitlariController(
 
         ViewBag.Durum = durum;
         ViewBag.HayvanId = hayvanId;
-        ViewBag.Hayvanlar = await GorulebilenHayvanlar().AsNoTracking().OrderBy(e => e.Ad).ToListAsync();
+        ViewBag.Hayvanlar = await (await GorulebilenHayvanlar()).AsNoTracking().OrderBy(e => e.Ad).ToListAsync();
         return View(kayitlar);
     }
 

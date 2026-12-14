@@ -18,15 +18,10 @@ namespace VetKlinik.Controllers.Api;
 public class RandevularApiController(
     ApplicationDbContext context,
     RandevuServisi randevuServisi,
-    IslemYapanServisi islemYapanServisi) : ApiTemelController
+    IslemYapanServisi islemYapanServisi,
+    ErisimServisi erisim) : ApiTemelController
 {
-    private IQueryable<Randevu> GorulebilenRandevular(IslemYapan yapan)
-    {
-        var sorgu = context.Randevular.AsNoTracking();
-        if (yapan.Admin) return sorgu;
-        if (yapan.VeterinerId is { } vetId) return sorgu.Where(r => r.VeterinerId == vetId);
-        return sorgu.Where(r => r.EvcilHayvan!.SahipId == yapan.KullaniciId);
-    }
+    private IQueryable<Randevu> GorulebilenRandevular(IslemYapan yapan) => erisim.GorulebilenRandevular(yapan).AsNoTracking();
 
     private static IQueryable<RandevuDto> DtoyaCevir(IQueryable<Randevu> sorgu) =>
         sorgu.Select(r => new RandevuDto(

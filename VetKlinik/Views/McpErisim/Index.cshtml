@@ -2,7 +2,8 @@
 @{
     ViewData["Title"] = "Yapay Zekâ Asistanı (MCP)";
     var adres = (string)ViewBag.McpAdresi;
-    var yeniAnahtar = TempData["YeniAnahtar"] as string;
+    var yeniAnahtar = TempData["YeniAnahtar"] as string ?? ViewData["YeniAnahtar"] as string;
+    var otomatik = ViewData["OtomatikOlustu"] is true;
     var ornekAnahtar = yeniAnahtar ?? "vk_...";
 }
 
@@ -24,9 +25,16 @@
 @if (yeniAnahtar is not null)
 {
     <div class="alert alert-warning">
-        <div class="fw-semibold mb-1">Yeni anahtarınız (yalnızca şimdi gösterilir, bir yere kaydedin):</div>
+        <div class="fw-semibold mb-1">
+            @(otomatik ? "Sizin için bir anahtar otomatik oluşturuldu" : "Yeni anahtarınız")
+            (yalnızca şimdi gösterilir, bir yere kaydedin):
+        </div>
         <code class="user-select-all fs-6">@yeniAnahtar</code>
-        <div class="small mt-1">Bu anahtar hesabınız adına işlem yapabilir (ör. randevu oluşturma); kimseyle paylaşmayın.</div>
+        <div class="small mt-1">
+            Aşağıdaki bağlantı ayarlarına bu anahtar yazıldı; doğrudan kopyalayıp kullanabilirsiniz.
+            Bu anahtar hesabınız adına işlem yapabilir (ör. randevu oluşturma); kimseyle paylaşmayın.
+            Kaybederseniz yenisini oluşturup eskisini iptal edebilirsiniz.
+        </div>
     </div>
 }
 

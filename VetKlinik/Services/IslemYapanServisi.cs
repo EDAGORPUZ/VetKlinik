@@ -27,6 +27,6 @@ public class IslemYapanServisi(ApplicationDbContext context, UserManager<Identit
                 .FirstOrDefaultAsync();
         }
 
-        return new IslemYapan(kullaniciId, kullanici.IsInRole(Roller.Admin), veterinerId);
+        return new IslemYapan(kullaniciId, kullanici.IsInRole(Roller.Admin), veterinerId, kullanici.IsInRole(Roller.Veteriner));
     }
 }

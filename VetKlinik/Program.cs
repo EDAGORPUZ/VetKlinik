@@ -87,6 +87,7 @@ builder.Services.ConfigureApplicationCookie(o =>
 });
 
 // Randevu iş kuralları (çakışma, müsaitlik, uygun saatler) tek serviste; MVC, API ve MCP bunu kullanır.
+builder.Services.AddScoped<ErisimServisi>();
 builder.Services.AddScoped<RandevuServisi>();
 builder.Services.AddScoped<RaporServisi>();
 builder.Services.AddScoped<IslemYapanServisi>();

@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
 using VetKlinik.Models;
 using VetKlinik.Models.Entities;
+using VetKlinik.Services;
 
 namespace VetKlinik.Controllers;
 
@@ -19,7 +20,9 @@ namespace VetKlinik.Controllers;
 public class EvcilHayvanlarController(
     ApplicationDbContext context,
     UserManager<IdentityUser> kullaniciYoneticisi,
-    IWebHostEnvironment ortam) : Controller
+    IWebHostEnvironment ortam,
+    ErisimServisi erisim,
+    IslemYapanServisi islemYapanServisi) : Controller
 {
     private const long MaksimumFotografBoyutu = 2 * 1024 * 1024; // 2 MB
     private static readonly string[] IzinliUzantilar = [".jpg", ".jpeg", ".png", ".webp"];
@@ -27,22 +30,20 @@ public class EvcilHayvanlarController(
 
     private string KullaniciId => kullaniciYoneticisi.GetUserId(User)!;
 
-    private bool TumunuGorebilir => User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Veteriner);
+    /// <summary>İşlemi yapan kullanıcı (istek boyunca bir kez hesaplanır). Yetki kuralları ErisimServisi'nde.</summary>
+    private IslemYapan? yapan;
+    private async Task<IslemYapan> Yapan() => yapan ??= await islemYapanServisi.OlusturAsync(User);
 
     /// <summary>Giriş yapan kullanıcının görmeye yetkili olduğu hayvanlar. Tüm sorgular buradan başlar.</summary>
-    private IQueryable<EvcilHayvan> GorulebilenHayvanlar() =>
-        TumunuGorebilir
-            ? context.EvcilHayvanlar
-            : context.EvcilHayvanlar.Where(e => e.SahipId == KullaniciId);
+    private async Task<IQueryable<EvcilHayvan>> GorulebilenHayvanlar() => erisim.GorulebilenHayvanlar(await Yapan());
 
     /// <summary>Değiştirme yetkisi: hayvanın sahibi veya Admin.</summary>
-    private bool DegistirebilirMi(EvcilHayvan hayvan) =>
-        hayvan.SahipId == KullaniciId || User.IsInRole(Roller.Admin);
+    private async Task<bool> DegistirebilirMi(EvcilHayvan hayvan) => ErisimServisi.HayvaniDegistirebilir(hayvan, await Yapan());
 
     // GET: EvcilHayvanlar
     public async Task<IActionResult> Index()
     {
-        var hayvanlar = await GorulebilenHayvanlar()
+        var hayvanlar = await (await GorulebilenHayvanlar())
             .AsNoTracking()
             .Include(e => e.Sahip)
             .OrderBy(e => e.Ad)
@@ -56,7 +57,7 @@ public class EvcilHayvanlarController(
     {
         if (id is null) return NotFound();
 
-        var hayvan = await GorulebilenHayvanlar()
+        var hayvan = await (await GorulebilenHayvanlar())
             .AsNoTracking()
             .Include(e => e.Sahip)
             .Include(e => e.AsiKayitlari)
@@ -73,7 +74,7 @@ public class EvcilHayvanlarController(
             .OrderByDescending(r => r.BaslangicZamani)
             .ToListAsync();
 
-        ViewBag.Degistirebilir = DegistirebilirMi(hayvan);
+        ViewBag.Degistirebilir = await DegistirebilirMi(hayvan);
         return View(hayvan);
     }
 
@@ -115,11 +116,11 @@ public class EvcilHayvanlarController(
     {
         if (id is null) return NotFound();
 
-        var hayvan = await GorulebilenHayvanlar()
+        var hayvan = await (await GorulebilenHayvanlar())
             .AsNoTracking()
             .FirstOrDefaultAsync(e => e.Id == id);
 
-        if (hayvan is null || !DegistirebilirMi(hayvan)) return NotFound();
+        if (hayvan is null || !await DegistirebilirMi(hayvan)) return NotFound();
 
         return View(hayvan);
     }
@@ -133,8 +134,8 @@ public class EvcilHayvanlarController(
         if (id != form.Id) return NotFound();
 
         // Kayıt veritabanından yeniden okunur; sahip bilgisi formdan değil buradan gelir.
-        var hayvan = await GorulebilenHayvanlar().FirstOrDefaultAsync(e => e.Id == id);
-        if (hayvan is null || !DegistirebilirMi(hayvan)) return NotFound();
+        var hayvan = await (await GorulebilenHayvanlar()).FirstOrDefaultAsync(e => e.Id == id);
+        if (hayvan is null || !await DegistirebilirMi(hayvan)) return NotFound();
 
         ModelState.Remove(nameof(EvcilHayvan.SahipId));
         DogumTarihiniKontrolEt(form);
@@ -171,12 +172,12 @@ public class EvcilHayvanlarController(
     {
         if (id is null) return NotFound();
 
-        var hayvan = await GorulebilenHayvanlar()
+        var hayvan = await (await GorulebilenHayvanlar())
             .AsNoTracking()
             .Include(e => e.Sahip)
             .FirstOrDefaultAsync(e => e.Id == id);
 
-        if (hayvan is null || !DegistirebilirMi(hayvan)) return NotFound();
+        if (hayvan is null || !await DegistirebilirMi(hayvan)) return NotFound();
 
         ViewBag.AsiSayisi = await context.AsiKayitlari.CountAsync(a => a.EvcilHayvanId == id);
         ViewBag.RandevuSayisi = await context.Randevular.CountAsync(r => r.EvcilHayvanId == id);
@@ -188,8 +189,8 @@ public class EvcilHayvanlarController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
-        var hayvan = await GorulebilenHayvanlar().FirstOrDefaultAsync(e => e.Id == id);
-        if (hayvan is null || !DegistirebilirMi(hayvan)) return NotFound();
+        var hayvan = await (await GorulebilenHayvanlar()).FirstOrDefaultAsync(e => e.Id == id);
+        if (hayvan is null || !await DegistirebilirMi(hayvan)) return NotFound();
 
         // Aşı kayıtları ve randevular veritabanında Cascade ile birlikte silinir.
         context.EvcilHayvanlar.Remove(hayvan);
