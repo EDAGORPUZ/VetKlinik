@@ -1,2 +1,22 @@
-﻿<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
 <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+<script>
+    // jQuery Validation'ın kendi (İngilizce) varsayılan mesajları; alanlara özel mesajlar sunucudaki
+    // Data Annotation'lardan Türkçe gelir, bunlar yalnızca genel tür kontrollerinde görünür.
+    $.extend($.validator.messages, {
+        required: "Bu alan zorunludur.",
+        email: "Geçerli bir e-posta adresi giriniz.",
+        url: "Geçerli bir adres giriniz.",
+        date: "Geçerli bir tarih giriniz.",
+        number: "Geçerli bir sayı giriniz.",
+        digits: "Yalnızca rakam giriniz.",
+        equalTo: "Değerler eşleşmiyor.",
+        maxlength: $.validator.format("En fazla {0} karakter girebilirsiniz."),
+        minlength: $.validator.format("En az {0} karakter giriniz."),
+        rangelength: $.validator.format("{0} ile {1} karakter arasında giriniz."),
+        range: $.validator.format("{0} ile {1} arasında bir değer giriniz."),
+        max: $.validator.format("En fazla {0} olabilir."),
+        min: $.validator.format("En az {0} olabilir."),
+        step: $.validator.format("{0} katı bir değer giriniz.")
+    });
+</script>

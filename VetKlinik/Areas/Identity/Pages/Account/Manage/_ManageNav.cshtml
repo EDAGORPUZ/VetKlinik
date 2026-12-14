@@ -1,0 +1,10 @@
+@{
+    // Bulunulan sayfanın menüde seçili görünmesi için sayfa adı karşılaştırılır.
+    var sayfa = System.IO.Path.GetFileNameWithoutExtension(ViewContext.ActionDescriptor.DisplayName);
+    string Sinif(string ad) => string.Equals(sayfa, ad, StringComparison.OrdinalIgnoreCase) ? "nav-link active" : "nav-link";
+}
+<ul class="nav nav-pills flex-column">
+    <li class="nav-item"><a class="@Sinif("Index")" asp-page="./Index">Profil</a></li>
+    <li class="nav-item"><a class="@Sinif("ChangePassword")" asp-page="./ChangePassword">Şifre Değiştir</a></li>
+    <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="McpErisim" asp-action="Index">Asistan Anahtarları</a></li>
+</ul>

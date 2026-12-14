@@ -1,0 +1,10 @@
+@page
+@model VetKlinik.Areas.Identity.Pages.Account.LogoutModel
+@{
+    ViewData["Title"] = "Çıkış Yap";
+}
+
+<h1 class="h3">Çıkış yapıldı</h1>
+<p>Oturumunuz kapatıldı.</p>
+<a asp-area="" asp-controller="Home" asp-action="Index" class="btn btn-primary">Ana Sayfa</a>
+<a asp-page="./Login" class="btn btn-outline-primary">Tekrar Giriş Yap</a>

@@ -67,13 +67,10 @@ public class RegisterModel(
             return LocalRedirect(returnUrl);
         }
 
-        foreach (var hata in sonuc.Errors)
+        // Mesajlar TurkceIdentityHatalari'ndan Türkçe gelir. Aynı e-posta için hem kullanıcı adı hem e-posta
+        // tekrarı bildirildiğinden aynı mesaj iki kez gösterilmesin diye tekilleştirilir.
+        foreach (var mesaj in sonuc.Errors.Select(h => h.Description).Distinct())
         {
-            var mesaj = hata.Code switch
-            {
-                "DuplicateUserName" or "DuplicateEmail" => "Bu e-posta adresiyle kayıtlı bir hesap zaten var.",
-                _ => hata.Description
-            };
             ModelState.AddModelError(string.Empty, mesaj);
         }
 

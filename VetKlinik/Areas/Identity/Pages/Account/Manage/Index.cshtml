@@ -1,0 +1,34 @@
+@page
+@model VetKlinik.Areas.Identity.Pages.Account.Manage.IndexModel
+@{
+    ViewData["Title"] = "Hesabım";
+}
+
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success">@mesaj</div>
+}
+
+<h2 class="h5">Profil</h2>
+<dl class="row">
+    <dt class="col-sm-4">E-posta</dt>
+    <dd class="col-sm-8">@Model.Eposta</dd>
+
+    <dt class="col-sm-4">Rol</dt>
+    <dd class="col-sm-8">@Model.RolAdi</dd>
+
+    @if (Model.HekimAdi is not null)
+    {
+        <dt class="col-sm-4">Hekim Kaydı</dt>
+        <dd class="col-sm-8">@Model.HekimAdi</dd>
+    }
+
+    @if (Model.RolAdi == "Üye")
+    {
+        <dt class="col-sm-4">Evcil Hayvan</dt>
+        <dd class="col-sm-8"><a asp-area="" asp-controller="EvcilHayvanlar" asp-action="Index">@Model.HayvanSayisi</a></dd>
+
+        <dt class="col-sm-4">Yaklaşan Randevu</dt>
+        <dd class="col-sm-8"><a asp-area="" asp-controller="Randevular" asp-action="Index">@Model.YaklasanRandevuSayisi</a></dd>
+    }
+</dl>

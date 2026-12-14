@@ -35,7 +35,25 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
         options.User.RequireUniqueEmail = true;
     })
     .AddRoles<IdentityRole>()
-    .AddEntityFrameworkStores<ApplicationDbContext>();
+    .AddEntityFrameworkStores<ApplicationDbContext>()
+    .AddErrorDescriber<TurkceIdentityHatalari>();
+
+// Model bağlama (ör. sayı alanına harf girilmesi) mesajları Türkçe; MVC sayfaları, Razor Pages ve API ortak kullanır.
+builder.Services.Configure<MvcOptions>(o =>
+{
+    var m = o.ModelBindingMessageProvider;
+    m.SetValueMustNotBeNullAccessor(_ => "Bu alan zorunludur.");
+    m.SetMissingBindRequiredValueAccessor(alan => $"{alan} alanı zorunludur.");
+    m.SetMissingKeyOrValueAccessor(() => "Değer zorunludur.");
+    m.SetMissingRequestBodyRequiredValueAccessor(() => "İstek gövdesi boş olamaz.");
+    m.SetAttemptedValueIsInvalidAccessor((deger, alan) => $"\"{deger}\" değeri {alan} için geçerli değil.");
+    m.SetNonPropertyAttemptedValueIsInvalidAccessor(deger => $"\"{deger}\" geçerli bir değer değil.");
+    m.SetUnknownValueIsInvalidAccessor(alan => $"{alan} için girilen değer geçerli değil.");
+    m.SetNonPropertyUnknownValueIsInvalidAccessor(() => "Girilen değer geçerli değil.");
+    m.SetValueIsInvalidAccessor(deger => $"\"{deger}\" geçerli değil.");
+    m.SetValueMustBeANumberAccessor(alan => $"{alan} bir sayı olmalıdır.");
+    m.SetNonPropertyValueMustBeANumberAccessor(() => "Bu alan bir sayı olmalıdır.");
+});
 // API cevaplarında enum'lar sayı yerine ad olarak yazılır ("Bekliyor", "Onaylandi"...).
 builder.Services.AddControllersWithViews()
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()))
