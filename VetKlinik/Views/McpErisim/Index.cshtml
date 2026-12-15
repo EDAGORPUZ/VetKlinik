@@ -2,8 +2,7 @@
 @{
     ViewData["Title"] = "Yapay Zekâ Asistanı (MCP)";
     var adres = (string)ViewBag.McpAdresi;
-    var yeniAnahtar = TempData["YeniAnahtar"] as string ?? ViewData["YeniAnahtar"] as string;
-    var otomatik = ViewData["OtomatikOlustu"] is true;
+    var yeniAnahtar = TempData["YeniAnahtar"] as string;
     var ornekAnahtar = yeniAnahtar ?? "vk_...";
 }
 
@@ -25,10 +24,7 @@
 @if (yeniAnahtar is not null)
 {
     <div class="alert alert-warning">
-        <div class="fw-semibold mb-1">
-            @(otomatik ? "Sizin için bir anahtar otomatik oluşturuldu" : "Yeni anahtarınız")
-            (yalnızca şimdi gösterilir, bir yere kaydedin):
-        </div>
+        <div class="fw-semibold mb-1">Yeni anahtarınız (yalnızca şimdi gösterilir, bir yere kaydedin):</div>
         <code class="user-select-all fs-6">@yeniAnahtar</code>
         <div class="small mt-1">
             Aşağıdaki bağlantı ayarlarına bu anahtar yazıldı; doğrudan kopyalayıp kullanabilirsiniz.
@@ -43,7 +39,16 @@
         <h2 class="h5">Anahtarlarım</h2>
         @if (Model.Count == 0)
         {
-            <p class="text-muted">Henüz anahtarınız yok.</p>
+            @* İlk anahtar tek tıkla oluşturulur; adı hazır gelir. *@
+            <div class="card">
+                <div class="card-body">
+                    <p class="mb-3">Asistanınızı bağlamak için bir erişim anahtarı oluşturun. Anahtar, yandaki bağlantı ayarlarına kendiliğinden yazılır.</p>
+                    <form asp-action="Olustur" method="post">
+                        <input type="hidden" name="ad" value="Asistanım" />
+                        <button type="submit" class="btn btn-primary btn-lg w-100">Anahtar Oluştur</button>
+                    </form>
+                </div>
+            </div>
         }
         else
         {
@@ -74,12 +79,13 @@
                     }
                 </tbody>
             </table>
-        }
 
-        <form asp-action="Olustur" method="post" class="d-flex gap-2" style="max-width: 420px">
-            <input type="text" name="ad" class="form-control" placeholder="Anahtar adı (ör. Claude Desktop)" maxlength="50" required />
-            <button type="submit" class="btn btn-primary text-nowrap">Anahtar Oluştur</button>
-        </form>
+            <p class="small text-muted mb-1">Başka bir asistan için ayrı anahtar oluşturabilirsiniz; birini iptal etmek diğerlerini etkilemez.</p>
+            <form asp-action="Olustur" method="post" class="d-flex gap-2" style="max-width: 420px">
+                <input type="text" name="ad" class="form-control" placeholder="Anahtar adı (ör. Claude Desktop)" maxlength="50" required />
+                <button type="submit" class="btn btn-outline-primary text-nowrap">Yeni Anahtar</button>
+            </form>
+        }
 
         <h2 class="h5 mt-4">Araçlar</h2>
         <ul class="small">

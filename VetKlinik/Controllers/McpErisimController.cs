@@ -22,14 +22,6 @@ public class McpErisimController(ApplicationDbContext context, UserManager<Ident
     // GET: McpErisim
     public async Task<IActionResult> Index()
     {
-        // Kullanıcının hiç anahtarı yoksa sayfayı ilk açışında otomatik bir anahtar oluşturulur ve bir kez gösterilir.
-        // Anahtar depoya veya ayar dosyasına yazılmaz; her kullanıcı kendi anahtarını kendi hesabından alır.
-        if (!await context.McpErisimAnahtarlari.AnyAsync(a => a.KullaniciId == KullaniciId))
-        {
-            ViewData["YeniAnahtar"] = await AnahtarOlustur("Otomatik anahtar");
-            ViewData["OtomatikOlustu"] = true;
-        }
-
         var anahtarlar = await context.McpErisimAnahtarlari
             .AsNoTracking()
             .Where(a => a.KullaniciId == KullaniciId)
