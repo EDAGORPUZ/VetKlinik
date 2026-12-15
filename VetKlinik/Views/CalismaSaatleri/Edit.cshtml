@@ -6,10 +6,11 @@
 
 <h1 class="h3">Çalışma Saatlerini Düzenle</h1>
 
-<form asp-action="Edit" method="post" id="calismaSaatleriFormu">
+<form asp-action="Edit" method="post" class="kart-form" id="calismaSaatleriFormu" style="max-width: 46rem">
     <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
-    <table class="table align-middle" style="max-width: 640px">
+    <div class="tablo table-responsive">
+    <table class="table align-middle">
         <thead>
             <tr>
                 <th>Gün</th>
@@ -43,6 +44,7 @@
             }
         </tbody>
     </table>
+    </div>
 
     <button type="submit" class="btn btn-primary">Kaydet</button>
     <a asp-action="Index" class="btn btn-secondary">İptal</a>

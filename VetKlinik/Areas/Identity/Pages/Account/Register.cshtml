@@ -5,7 +5,8 @@
 }
 
 <div class="row justify-content-center">
-    <div class="col-md-6 col-lg-5">
+    <div class="col-md-8 col-lg-5">
+        <div class="hesap-karti">
         <h1 class="h3 mb-3">@ViewData["Title"]</h1>
         <p class="text-muted">Evcil hayvanlarınızı kaydetmek ve randevu almak için hesap oluşturun.</p>
 
@@ -35,6 +36,7 @@
             Zaten hesabınız var mı?
             <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">Giriş yapın</a>
         </p>
+        </div>
     </div>
 </div>
 

@@ -41,7 +41,7 @@
 
 @if (!Model.Any())
 {
-    <p class="text-muted">
+    <p class="bos-durum">
         @(durum switch
         {
             "yaklasan" => $"Önümüzdeki {AsiTakvimi.YaklasanGunSayisi} gün içinde yapılması gereken aşı yok.",
@@ -52,6 +52,7 @@
 }
 else
 {
+    <div class="tablo table-responsive">
     <table class="table table-hover align-middle">
         <thead>
             <tr>
@@ -90,4 +91,5 @@ else
             }
         </tbody>
     </table>
+    </div>
 }

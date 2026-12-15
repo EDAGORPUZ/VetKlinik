@@ -2,6 +2,12 @@
 @{
     var tumunuGoruyor = User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Veteriner);
     ViewData["Title"] = tumunuGoruyor ? "Evcil Hayvanlar" : "Hayvanlarım";
+
+    string Yas(VetKlinik.Models.Entities.EvcilHayvan h)
+    {
+        var gun = DateOnly.FromDateTime(DateTime.Today).DayNumber - h.DogumTarihi.DayNumber;
+        return gun >= 365 ? $"{gun / 365} yaş" : $"{gun / 30} ay";
+    }
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -19,10 +25,45 @@
 
 @if (!Model.Any())
 {
-    <p class="text-muted">Henüz kayıtlı evcil hayvan yok.</p>
+    <div class="bos-durum">
+        <p class="mb-3">Henüz kayıtlı evcil hayvan yok.</p>
+        @if (User.IsInRole(Roller.Uye))
+        {
+            <a asp-action="Create" class="btn btn-primary">İlk hayvanınızı ekleyin</a>
+        }
+    </div>
+}
+else if (!tumunuGoruyor)
+{
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-3">
+        @foreach (var h in Model)
+        {
+            <div class="col">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <div class="d-flex gap-3 align-items-center mb-3">
+                            <partial name="_HayvanPortre" model='(h, "")' />
+                            <div>
+                                <h2 class="h5 mb-1">@h.Ad</h2>
+                                <div class="text-muted small">@(h.Tur + (string.IsNullOrWhiteSpace(h.Irk) ? "" : $", {h.Irk}"))</div>
+                                <div class="text-muted small">@Yas(h), @h.Kilo.ToString("0.##") kg</div>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a asp-action="Details" asp-route-id="@h.Id" class="btn btn-sm btn-primary">Karneyi aç</a>
+                            <a asp-controller="Randevular" asp-action="Create" asp-route-hayvanId="@h.Id" class="btn btn-sm btn-outline-primary">Randevu al</a>
+                            <a asp-action="Edit" asp-route-id="@h.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                            <a asp-action="Delete" asp-route-id="@h.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
 }
 else
 {
+    <div class="tablo table-responsive">
     <table class="table table-hover align-middle">
         <thead>
             <tr>
@@ -40,18 +81,14 @@ else
         <tbody>
             @foreach (var h in Model)
             {
-                var gun = DateOnly.FromDateTime(DateTime.Today).DayNumber - h.DogumTarihi.DayNumber;
-                var yas = gun >= 365 ? $"{gun / 365} yaş" : $"{gun / 30} ay";
                 <tr>
                     <td>
-                        @if (!string.IsNullOrEmpty(h.FotografYolu))
-                        {
-                            <img src="@h.FotografYolu" alt="" class="rounded me-2" style="width:36px;height:36px;object-fit:cover" />
-                        }
-                        @h.Ad
+                        <span class="d-inline-flex align-items-center gap-2 fw-semibold">
+                            <partial name="_HayvanPortre" model='(h, "portre-kucuk")' />@h.Ad
+                        </span>
                     </td>
                     <td>@(h.Tur + (string.IsNullOrWhiteSpace(h.Irk) ? "" : $" / {h.Irk}"))</td>
-                    <td>@yas</td>
+                    <td>@Yas(h)</td>
                     <td class="text-end">@h.Kilo.ToString("0.##") kg</td>
                     @if (tumunuGoruyor)
                     {
@@ -69,4 +106,5 @@ else
             }
         </tbody>
     </table>
+    </div>
 }

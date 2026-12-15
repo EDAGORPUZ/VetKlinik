@@ -1,31 +1,333 @@
-html {
-  font-size: 14px;
+/* VetKlinik teması
+   Tasarım fikri: evcil hayvan pasaportu / aşı karnesi. Pasaport mavisi ana renk, sarı vurgu rengi.
+   Bootstrap 5 değişkenleri burada ezilir; sayfalar Bootstrap sınıflarını kullanmaya devam eder. */
+
+:root {
+  --mavi: #234a9a;
+  --mavi-koyu: #18346f;
+  --mavi-acik: #e6ecf8;
+  --sari: #f5bd2e;
+  --murekkep: #17233c;
+  --gri: #57637a;
+  --cizgi: #d9dfea;
+  --zemin: #f3f5fa;
+  --kagit: #ffffff;
+  --yaricap: .75rem;
+
+  --bs-primary: var(--mavi);
+  --bs-primary-rgb: 35, 74, 154;
+  --bs-body-color: var(--murekkep);
+  --bs-body-color-rgb: 23, 35, 60;
+  --bs-body-bg: var(--kagit);
+  --bs-secondary-color: var(--gri);
+  --bs-border-color: var(--cizgi);
+  --bs-link-color: var(--mavi);
+  --bs-link-color-rgb: 35, 74, 154;
+  --bs-link-hover-color: var(--mavi-koyu);
+  --bs-link-hover-color-rgb: 24, 52, 111;
+  --bs-border-radius: .5rem;
+  --bs-body-font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
-@media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
-}
-
+/* ---------- Temel ---------- */
 body {
-  margin-bottom: 60px;
+  background: var(--zemin);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+main { padding-block: 2rem 3rem; }
+
+h1, h2, h3, .h3, .h4, .h5, .h6 {
+  font-weight: 700;
+  letter-spacing: -.012em;
+  text-wrap: balance;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+h1.h3 { font-size: 1.85rem; }
+h2.h5 { font-size: 1.15rem; }
+.text-muted { color: var(--gri) !important; }
+
+:focus-visible {
+  outline: 3px solid var(--sari);
+  outline-offset: 2px;
+}
+
+/* ---------- Üst menü ---------- */
+.ust-menu {
+  --bs-navbar-padding-y: .6rem;
+  background: var(--kagit);
+  border-bottom: 1px solid var(--cizgi);
+}
+
+.ust-menu .navbar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  font-weight: 700;
+  color: var(--murekkep);
+}
+
+.marka-isaret {
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: .55rem;
+  background: var(--mavi);
+  color: var(--sari);
+}
+
+.marka-isaret svg { width: 1.3rem; height: 1.3rem; }
+
+.ust-menu .nav-link {
+  color: var(--gri);
+  font-weight: 500;
+  border-radius: .5rem;
+  padding: .45rem .75rem;
+  white-space: nowrap;
+}
+
+.ust-menu .nav-link:hover,
+.ust-menu .nav-link.show { color: var(--murekkep); background: var(--zemin); }
+
+.ust-menu .nav-link.active { color: var(--mavi); background: var(--mavi-acik); }
+
+.dropdown-menu {
+  --bs-dropdown-border-color: var(--cizgi);
+  --bs-dropdown-link-active-bg: var(--mavi);
+  --bs-dropdown-border-radius: .6rem;
+  padding: .4rem;
+  box-shadow: 0 .75rem 2rem rgba(23, 35, 60, .12);
+}
+
+.dropdown-item { border-radius: .4rem; padding: .5rem .75rem; }
+
+/* ---------- Düğmeler ve form alanları ---------- */
+.btn { --bs-btn-font-weight: 600; --bs-btn-border-radius: .5rem; }
+.btn-sm { --bs-btn-border-radius: .4rem; }
+
+.btn-primary {
+  --bs-btn-bg: var(--mavi);
+  --bs-btn-border-color: var(--mavi);
+  --bs-btn-hover-bg: var(--mavi-koyu);
+  --bs-btn-hover-border-color: var(--mavi-koyu);
+  --bs-btn-active-bg: var(--mavi-koyu);
+  --bs-btn-active-border-color: var(--mavi-koyu);
+  --bs-btn-disabled-bg: var(--mavi);
+  --bs-btn-disabled-border-color: var(--mavi);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--mavi);
+  --bs-btn-border-color: #a9b9dc;
+  --bs-btn-hover-bg: var(--mavi);
+  --bs-btn-hover-border-color: var(--mavi);
+  --bs-btn-active-bg: var(--mavi);
+  --bs-btn-active-border-color: var(--mavi);
+}
+
+/* İkincil düğme: dolu gri yerine sakin, çerçeveli */
+.btn-secondary,
+.btn-outline-secondary {
+  --bs-btn-color: var(--murekkep);
+  --bs-btn-bg: var(--kagit);
+  --bs-btn-border-color: #c3ccdc;
+  --bs-btn-hover-color: var(--murekkep);
+  --bs-btn-hover-bg: var(--mavi-acik);
+  --bs-btn-hover-border-color: #a9b9dc;
+  --bs-btn-active-color: var(--murekkep);
+  --bs-btn-active-bg: var(--mavi-acik);
+  --bs-btn-active-border-color: #a9b9dc;
+}
+
+.btn-sari {
+  --bs-btn-color: var(--murekkep);
+  --bs-btn-bg: var(--sari);
+  --bs-btn-border-color: var(--sari);
+  --bs-btn-hover-color: var(--murekkep);
+  --bs-btn-hover-bg: #ffce52;
+  --bs-btn-hover-border-color: #ffce52;
+  --bs-btn-active-color: var(--murekkep);
+  --bs-btn-active-bg: #e5ab17;
+  --bs-btn-active-border-color: #e5ab17;
+}
+
+.btn-hayalet {
+  --bs-btn-color: #fff;
+  --bs-btn-border-color: rgba(255, 255, 255, .5);
+  --bs-btn-hover-color: var(--murekkep);
+  --bs-btn-hover-bg: #fff;
+  --bs-btn-hover-border-color: #fff;
+  --bs-btn-active-color: var(--murekkep);
+  --bs-btn-active-bg: #fff;
+}
+
+.form-label { font-weight: 600; }
+.form-control, .form-select { border-color: #c3ccdc; }
+
+.form-control:focus, .form-select:focus, .form-check-input:focus {
+  border-color: var(--mavi);
+  box-shadow: 0 0 0 .2rem rgba(35, 74, 154, .18);
+}
+
+.form-check-input:checked { background-color: var(--mavi); border-color: var(--mavi); }
+
+.form-floating > .form-control::placeholder { color: transparent; }
+
+/* ---------- Kartlar ve yüzeyler ---------- */
+.card,
+.kart-form,
+.tablo,
+main dl.row {
+  background: var(--kagit);
+  border: 1px solid var(--cizgi);
+  border-radius: var(--yaricap);
+}
+
+.card { --bs-card-border-color: var(--cizgi); --bs-card-border-radius: var(--yaricap); }
+a.card { color: inherit; transition: border-color .15s; }
+a.card:hover { border-color: var(--mavi); }
+
+.kart-form { padding: 1.5rem; }
+.kart-form .card { background: var(--zemin); }
+
+main dl.row { margin-inline: 0; padding: 1.1rem .75rem .6rem; }
+main dl.row dt { color: var(--gri); font-weight: 500; }
+main dl.row dd { margin-bottom: .6rem; overflow-wrap: anywhere; }
+
+.list-group { --bs-list-group-border-color: var(--cizgi); --bs-list-group-border-radius: var(--yaricap); }
+
+/* ---------- Tablolar ---------- */
+.tablo { margin-bottom: 1.25rem; }
+.tablo > .table { margin: 0; --bs-table-bg: transparent; --bs-table-hover-bg: #f7f9fd; --bs-table-active-bg: var(--mavi-acik); }
+.tablo > .table > :not(caption) > * > * { padding: .75rem 1rem; }
+.tablo > .table > thead th { color: var(--gri); font-size: .85rem; font-weight: 600; white-space: nowrap; }
+.tablo > .table > :last-child > tr:last-child > * { border-bottom: 0; }
+.tablo td, .tablo th { font-variant-numeric: tabular-nums; }
+
+.kart-form .tablo { border: 0; border-radius: 0; }
+.islem-hucresi { white-space: nowrap; }
+
+/* ---------- Sekmeler ---------- */
+main .nav-pills { --bs-nav-pills-link-active-bg: var(--mavi); --bs-nav-pills-border-radius: .5rem; gap: .25rem; }
+main .nav-pills .nav-link { font-weight: 600; padding: .4rem .85rem; }
+main .nav-pills .nav-link:not(.active):hover { background: var(--mavi-acik); }
+
+/* ---------- Durum rozetleri (yazı + açık zemin; renk tek başına anlam taşımaz) ---------- */
+.badge { font-weight: 600; padding: .4em .65em; border-radius: .4rem; }
+.durum { border: 1px solid transparent; }
+.durum-bekliyor { background: #fdf1cf; color: #6b4a00; border-color: #efd58a; }
+.durum-olumlu { background: #dcf3e4; color: #14532d; border-color: #a9dbbb; }
+.durum-olumsuz { background: #fde3e1; color: #8a1c16; border-color: #f2b5b0; }
+.durum-tamam { background: var(--mavi-acik); color: var(--mavi-koyu); border-color: #b7c6e6; }
+.durum-notr { background: #eceff5; color: #465067; border-color: #d0d7e3; }
+
+/* ---------- Ana sayfa ---------- */
+.karsilama {
+  background: var(--mavi);
+  color: #fff;
+  border-radius: 1.25rem;
+  padding: clamp(1.5rem, 4vw, 3.25rem);
+}
+
+.karsilama h1 { font-size: clamp(1.9rem, 4.2vw, 3rem); line-height: 1.12; letter-spacing: -.025em; }
+.karsilama p { color: #dbe4f7; font-size: 1.1rem; max-width: 34rem; }
+.karsilama .acik-bilgisi { color: #fff; font-weight: 600; font-size: 1rem; }
+.karsilama .nokta { display: inline-block; width: .65rem; height: .65rem; border-radius: 50%; background: #66d390; margin-right: .45rem; }
+.karsilama .nokta.kapali { background: #f29a92; }
+
+/* Aşı karnesi örneği */
+.karne {
+  background: var(--kagit);
+  color: var(--murekkep);
+  border-radius: .9rem;
+  overflow: hidden;
+  box-shadow: 0 1.25rem 2.5rem rgba(10, 22, 52, .28);
+}
+
+.karne-bas { display: flex; align-items: center; gap: .85rem; padding: 1rem 1.25rem; background: var(--sari); }
+.karne-bas .ad { font-size: 1.25rem; font-weight: 700; line-height: 1.2; }
+.karne ul { list-style: none; margin: 0; padding: .25rem 1.25rem; }
+.karne li { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .8rem 0; border-bottom: 1px dashed var(--cizgi); }
+.karne li:last-child { border-bottom: 0; }
+.karne .alt { padding: .6rem 1.25rem; background: var(--zemin); color: var(--gri); font-size: .85rem; }
+
+.hizmet-listesi { list-style: none; margin: 0; padding: 0; background: var(--kagit); border: 1px solid var(--cizgi); border-radius: var(--yaricap); }
+.hizmet-listesi li { display: grid; grid-template-columns: 1fr auto; gap: .15rem 1rem; padding: 1rem 1.25rem; border-bottom: 1px solid var(--cizgi); }
+.hizmet-listesi li:last-child { border-bottom: 0; }
+.hizmet-listesi .ucret { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+
+/* ---------- Hayvan ve hekim kartları ---------- */
+.portre {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3.75rem;
+  height: 3.75rem;
+  border-radius: .8rem;
+  background: var(--mavi-acik);
+  color: var(--mavi);
+  font-size: 1.9rem;
+  line-height: 1;
+  object-fit: cover;
+}
+
+.portre-kucuk { width: 2.4rem; height: 2.4rem; font-size: 1.25rem; border-radius: .55rem; }
+.portre-buyuk { width: 7rem; height: 7rem; font-size: 3.6rem; border-radius: 1rem; }
+.portre-harf { font-size: 1.25rem; font-weight: 700; }
+.portre-buyuk.portre-harf { font-size: 2.25rem; }
+
+/* Detay sayfalarının pasaport kapağı gibi üst bandı */
+.kapak {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  border-radius: 1rem;
+  background: var(--mavi);
+  color: #fff;
+}
+
+.kapak .portre { background: #fff; }
+.kapak h1 { margin: 0; font-size: 2rem; }
+.kapak .alt-bilgi { color: #dbe4f7; }
+.kapak .islemler { margin-left: auto; display: flex; flex-wrap: wrap; gap: .5rem; }
+
+.bos-durum {
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  color: var(--gri);
+  background: var(--kagit);
+  border: 1px dashed #b9c3d6;
+  border-radius: var(--yaricap);
+}
+
+/* ---------- Giriş / kayıt ---------- */
+.hesap-karti { background: var(--kagit); border: 1px solid var(--cizgi); border-radius: 1rem; padding: clamp(1.25rem, 4vw, 2rem); }
+
+/* ---------- Alt bilgi ---------- */
+.alt-bilgi-cubugu { margin-top: auto; background: var(--kagit); border-top: 1px solid var(--cizgi); color: var(--gri); padding-block: 1.25rem; }
+.alt-bilgi-cubugu a { color: var(--gri); }
+
+@media (max-width: 991.98px) {
+  .ust-menu .navbar-collapse { padding-top: .75rem; }
+  .ust-menu .dropdown-menu { box-shadow: none; }
+}
+
+@media (max-width: 575.98px) {
+  main { padding-block: 1.25rem 2rem; }
+  .kapak .islemler { margin-left: 0; width: 100%; }
+  .kart-form { padding: 1.1rem; }
+  .tablo > .table > :not(caption) > * > * { padding: .65rem .55rem; }
+  .islem-hucresi { white-space: normal; }
+  .islem-hucresi .btn { margin-bottom: .25rem; }
+  .kart-form .tablo > .table > :not(caption) > * > * { padding-inline: .25rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
 }

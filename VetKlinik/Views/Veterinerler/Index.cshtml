@@ -22,41 +22,33 @@
 
 @if (!Model.Any())
 {
-    <p class="text-muted">Henüz tanımlı veteriner yok.</p>
+    <p class="bos-durum">Henüz tanımlı veteriner yok.</p>
 }
 else
 {
-    <table class="table table-hover align-middle">
-        <thead>
-            <tr>
-                <th>Ad Soyad</th>
-                <th>Uzmanlık Alanları</th>
-                <th>Verebildiği Hizmetler</th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach (var v in Model)
-            {
-                <tr>
-                    <td>@v.AdSoyad</td>
-                    <td>
-                        @foreach (var u in v.Uzmanliklar.OrderBy(u => u.Ad))
-                        {
-                            <span class="badge bg-info text-dark">@u.Ad</span>
-                        }
-                    </td>
-                    <td class="text-muted small">@string.Join(", ", v.Hizmetler.OrderBy(h => h.Ad).Select(h => h.Ad))</td>
-                    <td class="text-end text-nowrap">
-                        <a asp-action="Details" asp-route-id="@v.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
-                        @if (User.IsInRole(Roller.Admin))
-                        {
-                            <a asp-action="Edit" asp-route-id="@v.Id" class="btn btn-sm btn-outline-primary">Düzenle</a>
-                            <a asp-action="Delete" asp-route-id="@v.Id" class="btn btn-sm btn-outline-danger">Sil</a>
-                        }
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
+    <div class="row row-cols-1 row-cols-md-2 g-3">
+        @foreach (var v in Model)
+        {
+            <div class="col">
+                <div class="card h-100">
+                    <div class="card-body d-flex gap-3">
+                        <span class="portre portre-harf" aria-hidden="true">@v.Ad[..1]@v.Soyad[..1]</span>
+                        <div class="flex-grow-1">
+                            <h2 class="h5 mb-1">@v.AdSoyad</h2>
+                            <div class="fw-semibold small mb-1">@string.Join(", ", v.Uzmanliklar.OrderBy(u => u.Ad).Select(u => u.Ad))</div>
+                            <p class="text-muted small mb-3">@string.Join(", ", v.Hizmetler.OrderBy(h => h.Ad).Select(h => h.Ad))</p>
+                            <div class="d-flex flex-wrap gap-2">
+                                <a asp-action="Details" asp-route-id="@v.Id" class="btn btn-sm btn-outline-primary">Çalıştığı saatler</a>
+                                @if (User.IsInRole(Roller.Admin))
+                                {
+                                    <a asp-action="Edit" asp-route-id="@v.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                                    <a asp-action="Delete" asp-route-id="@v.Id" class="btn btn-sm btn-outline-danger">Sil</a>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
 }

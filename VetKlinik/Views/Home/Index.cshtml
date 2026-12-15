@@ -1,124 +1,133 @@
-﻿@using VetKlinik.Controllers
+@using VetKlinik.Controllers
 @model VetKlinik.Models.ViewModels.AnaSayfaModel
 @{
     ViewData["Title"] = "Ana Sayfa";
     var girisli = User.Identity?.IsAuthenticated == true;
     var uye = User.IsInRole(Roller.Uye);
     var bugun = Model.Bugun;
+    var tarih = DateTime.Today;
 }
 
-<section class="p-4 p-md-5 mb-4 bg-light border rounded-3">
-    <h1 class="display-6 fw-semibold">VetKlinik Veteriner Kliniği</h1>
-    <p class="lead col-lg-8">
-        Evcil dostlarınız için muayene, aşı, kısırlaştırma, diş temizliği ve bakım hizmetleri.
-        Randevunuzu çevrim içi alın, aşı takviminizi takip edin.
-    </p>
-    <p class="mb-3">
-        @if (bugun is { Acik: true })
-        {
-            <span class="badge bg-success">Bugün açığız</span>
-            <span class="ms-1">@bugun.AcilisSaati.ToString("HH:mm") - @bugun.KapanisSaati.ToString("HH:mm")</span>
-        }
-        else
-        {
-            <span class="badge bg-secondary">Bugün kapalıyız</span>
-        }
-        <span class="text-muted ms-2">· @Model.VeterinerSayisi veteriner hekim</span>
-    </p>
-    <div class="d-flex flex-wrap gap-2">
-        @if (!girisli)
-        {
-            <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-primary btn-lg">Üye Ol</a>
-            <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-outline-primary btn-lg">Giriş Yap</a>
-        }
-        else if (uye)
-        {
-            <a asp-controller="Randevular" asp-action="Create" class="btn btn-primary btn-lg">Randevu Al</a>
-            <a asp-controller="EvcilHayvanlar" asp-action="Index" class="btn btn-outline-primary btn-lg">Hayvanlarım</a>
-        }
-        else if (User.IsInRole(Roller.Admin))
-        {
-            <a asp-controller="Admin" asp-action="Index" class="btn btn-primary btn-lg">Admin Paneli</a>
-        }
-        else
-        {
-            <a asp-controller="Randevular" asp-action="Index" asp-route-filtre="bekleyen" class="btn btn-primary btn-lg">Onay Bekleyen Randevular</a>
-        }
-        <a asp-controller="Veterinerler" asp-action="Index" class="btn btn-outline-secondary btn-lg">Hekimlerimiz</a>
-    </div>
-</section>
-
-<div class="row g-4">
-    <div class="col-lg-8">
-        <h2 class="h4 mb-3">Hizmetlerimiz</h2>
-        @if (Model.Hizmetler.Count == 0)
-        {
-            <p class="text-muted">Henüz tanımlı hizmet yok.</p>
-        }
-        else
-        {
-            <div class="row row-cols-1 row-cols-md-2 g-3">
-                @foreach (var h in Model.Hizmetler)
+<section class="karsilama mb-5">
+    <div class="row align-items-center gy-4 gx-lg-5">
+        <div class="col-lg-7">
+            <h1>Evcil dostunuzun sağlık karnesi hep yanınızda</h1>
+            <p class="mt-3">Randevu alın, aşı tarihlerini takip edin, hekimin muayene notlarını istediğiniz zaman okuyun.</p>
+            <p class="acik-bilgisi mb-4">
+                @if (bugun is { Acik: true })
                 {
-                    <div class="col">
-                        <div class="card h-100">
-                            <div class="card-body">
-                                <h3 class="h6 card-title">@h.Ad</h3>
-                                @if (!string.IsNullOrWhiteSpace(h.Aciklama))
-                                {
-                                    <p class="card-text small text-muted mb-2">@h.Aciklama</p>
-                                }
-                                <div class="small">
-                                    <span class="me-3">⏱ @h.SureDakika dk</span>
-                                    <span class="fw-semibold">@h.Ucret.ToString("0.##") TL</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                }
-            </div>
-        }
-    </div>
-
-    <div class="col-lg-4">
-        <h2 class="h4 mb-3">Çalışma Saatleri</h2>
-        <table class="table table-sm">
-            <tbody>
-                @foreach (var c in Model.CalismaSaatleri)
-                {
-                    <tr class="@(c.Gun == DateTime.Today.DayOfWeek ? "table-active fw-semibold" : "")">
-                        <td>@VeterinerlerController.GunAdi(c.Gun)</td>
-                        <td class="text-end">
-                            @if (c.Acik)
-                            {
-                                @($"{c.AcilisSaati:HH\\:mm} - {c.KapanisSaati:HH\\:mm}")
-                            }
-                            else
-                            {
-                                <span class="text-danger">Kapalı</span>
-                            }
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
-
-        <div class="card">
-            <div class="card-body">
-                <h2 class="h6">Yapay zekâ asistanınızla kullanın</h2>
-                <p class="small text-muted mb-2">
-                    Claude Desktop veya VS Code gibi bir asistana "Pamuk'un bir sonraki aşısı ne zaman?" diye sorun;
-                    cevap doğrudan VetKlinik'ten gelsin.
-                </p>
-                @if (girisli)
-                {
-                    <a asp-controller="McpErisim" asp-action="Index" class="small">Bağlantı ayarları</a>
+                    <span class="nokta"></span>@($"Bugün açığız, {bugun.AcilisSaati:HH\\:mm} - {bugun.KapanisSaati:HH\\:mm}")
                 }
                 else
                 {
-                    <span class="small text-muted">Bağlanmak için giriş yapın.</span>
+                    <span class="nokta kapali"></span>@("Bugün kapalıyız")
+                }
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                @if (!girisli)
+                {
+                    <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-sari btn-lg">Üye Ol</a>
+                    <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-hayalet btn-lg">Giriş Yap</a>
+                }
+                else if (uye)
+                {
+                    <a asp-controller="Randevular" asp-action="Create" class="btn btn-sari btn-lg">Randevu Al</a>
+                    <a asp-controller="EvcilHayvanlar" asp-action="Index" class="btn btn-hayalet btn-lg">Hayvanlarım</a>
+                }
+                else if (User.IsInRole(Roller.Admin))
+                {
+                    <a asp-controller="Admin" asp-action="Index" class="btn btn-sari btn-lg">Admin Paneli</a>
+                    <a asp-controller="Randevular" asp-action="Index" asp-route-filtre="bekleyen" class="btn btn-hayalet btn-lg">Onay Bekleyenler</a>
+                }
+                else
+                {
+                    <a asp-controller="Randevular" asp-action="Index" asp-route-filtre="bekleyen" class="btn btn-sari btn-lg">Onay Bekleyen Randevular</a>
                 }
             </div>
         </div>
+        <div class="col-lg-5">
+            @* Tanıtım amaçlı örnek; gerçek kayıtlar Aşı Takvimi sayfasındadır. *@
+            <div class="karne">
+                <div class="karne-bas">
+                    <span class="portre" aria-hidden="true">🐱</span>
+                    <div>
+                        <div class="ad">Pamuk</div>
+                        <div class="small">Kedi, Van Kedisi</div>
+                    </div>
+                </div>
+                <ul>
+                    <li><span>Kuduz<br /><span class="small text-muted">@tarih.AddDays(-30).ToString("dd.MM.yyyy")</span></span><span class="badge durum durum-olumlu">Yapıldı</span></li>
+                    <li><span>Kedi Karma<br /><span class="small text-muted">@tarih.AddDays(7).ToString("dd.MM.yyyy")</span></span><span class="badge durum durum-bekliyor">Yaklaşıyor</span></li>
+                    <li><span>Genel Muayene<br /><span class="small text-muted">@tarih.AddDays(9).ToString("dd.MM.yyyy"), 10:00</span></span><span class="badge durum durum-tamam">Randevu</span></li>
+                </ul>
+                <div class="alt">Örnek aşı karnesi</div>
+            </div>
+        </div>
     </div>
+</section>
+
+<div class="row gy-5 gx-lg-5">
+    <section class="col-lg-7">
+        <div class="d-flex justify-content-between align-items-baseline mb-3">
+            <h2 class="h4 mb-0">Hizmetlerimiz</h2>
+            <a asp-controller="Veterinerler" asp-action="Index">@Model.VeterinerSayisi hekimimizi tanıyın</a>
+        </div>
+        @if (Model.Hizmetler.Count == 0)
+        {
+            <p class="bos-durum">Henüz tanımlı hizmet yok.</p>
+        }
+        else
+        {
+            <ul class="hizmet-listesi">
+                @foreach (var h in Model.Hizmetler)
+                {
+                    <li>
+                        <span class="fw-semibold">@h.Ad</span>
+                        <span class="ucret">@h.Ucret.ToString("0.##") TL</span>
+                        <span class="small text-muted">@h.Aciklama</span>
+                        <span class="small text-muted text-end">@h.SureDakika dk</span>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+
+    <section class="col-lg-5">
+        <h2 class="h4 mb-3">Çalışma saatleri</h2>
+        <div class="tablo">
+            <table class="table">
+                <tbody>
+                    @foreach (var c in Model.CalismaSaatleri)
+                    {
+                        <tr class="@(c.Gun == DateTime.Today.DayOfWeek ? "table-active fw-semibold" : "")">
+                            <td>@VeterinerlerController.GunAdi(c.Gun)</td>
+                            <td class="text-end">
+                                @if (c.Acik)
+                                {
+                                    @($"{c.AcilisSaati:HH\\:mm} - {c.KapanisSaati:HH\\:mm}")
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Kapalı</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <h2 class="h5 mt-4">Yapay zekâ asistanınıza sorun</h2>
+        <p class="text-muted mb-2">
+            VetKlinik'i Claude Desktop veya VS Code'a bağlayın, "Pamuk'un bir sonraki aşısı ne zaman?" sorusunun cevabı doğrudan karneden gelsin.
+        </p>
+        @if (girisli)
+        {
+            <a asp-controller="McpErisim" asp-action="Index">Asistanı bağla</a>
+        }
+        else
+        {
+            <a asp-area="Identity" asp-page="/Account/Login" asp-route-returnUrl="/McpErisim">Giriş yapıp asistanı bağla</a>
+        }
+    </section>
 </div>

@@ -54,25 +54,26 @@
 
 @if (Model.Count == 0)
 {
-    <p class="text-muted">Bu filtreye uyan randevu yok.</p>
+    <p class="bos-durum">Bu filtreye uyan randevu yok.</p>
 }
 else
 {
+    <div class="tablo table-responsive">
     <table class="table table-hover align-middle">
         <thead>
             <tr>
                 <th>Tarih / Saat</th>
                 <th>Evcil Hayvan</th>
-                <th>Hizmet</th>
+                <th class="d-none d-md-table-cell">Hizmet</th>
                 @if (yapan.VeterinerId is null)
                 {
-                    <th>Veteriner</th>
+                    <th class="d-none d-md-table-cell">Veteriner</th>
                 }
                 @if (!uye)
                 {
-                    <th>Sahibi</th>
+                    <th class="d-none d-lg-table-cell">Sahibi</th>
                 }
-                <th class="text-end">Ücret</th>
+                <th class="text-end d-none d-md-table-cell">Ücret</th>
                 <th>Durum</th>
                 <th></th>
             </tr>
@@ -82,22 +83,25 @@ else
             {
                 <tr>
                     <td class="text-nowrap">
-                        @r.BaslangicZamani.ToString("dd.MM.yyyy ddd")<br />
+                        @r.BaslangicZamani.ToString("dd.MM.yyyy") <span class="d-none d-md-inline">@r.BaslangicZamani.ToString("ddd")</span><br />
                         <span class="text-muted small">@r.BaslangicZamani.ToString("HH:mm") - @r.BitisZamani.ToString("HH:mm")</span>
                     </td>
-                    <td>@r.EvcilHayvan?.Ad</td>
-                    <td>@r.Hizmet?.Ad</td>
+                    <td>
+                        <span class="fw-semibold">@r.EvcilHayvan?.Ad</span>
+                        <span class="d-block d-md-none small text-muted">@r.Hizmet?.Ad</span>
+                    </td>
+                    <td class="d-none d-md-table-cell">@r.Hizmet?.Ad</td>
                     @if (yapan.VeterinerId is null)
                     {
-                        <td>@r.Veteriner?.AdSoyad</td>
+                        <td class="d-none d-md-table-cell">@r.Veteriner?.AdSoyad</td>
                     }
                     @if (!uye)
                     {
-                        <td class="text-muted">@r.EvcilHayvan?.Sahip?.Email</td>
+                        <td class="text-muted d-none d-lg-table-cell">@r.EvcilHayvan?.Sahip?.Email</td>
                     }
-                    <td class="text-end text-nowrap">@r.Ucret.ToString("0.##") TL</td>
+                    <td class="text-end text-nowrap d-none d-md-table-cell">@r.Ucret.ToString("0.##") TL</td>
                     <td><partial name="_RandevuDurumu" model="r.Durum" /></td>
-                    <td class="text-end text-nowrap">
+                    <td class="text-end islem-hucresi">
                         @if (!uye && r.Durum == RandevuDurumu.Bekliyor)
                         {
                             if (r.BaslangicZamani > DateTime.Now)
@@ -106,8 +110,7 @@ else
                                     <button type="submit" class="btn btn-sm btn-success">Onayla</button>
                                 </form>
                             }
-                            <form asp-action="Reddet" asp-route-id="@r.Id" asp-route-donus="liste" method="post" class="d-inline"
-                                  onsubmit="return confirm('Randevu reddedilsin mi?')">
+                            <form asp-action="Reddet" asp-route-id="@r.Id" asp-route-donus="liste" method="post" class="d-inline" data-onay="Randevu reddedilsin mi?">
                                 <button type="submit" class="btn btn-sm btn-outline-danger">Reddet</button>
                             </form>
                         }
@@ -117,4 +120,5 @@ else
             }
         </tbody>
     </table>
+    </div>
 }

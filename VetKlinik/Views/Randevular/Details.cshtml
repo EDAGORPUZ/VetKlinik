@@ -79,7 +79,7 @@
                             <button type="submit" class="btn btn-success">Onayla</button>
                         </form>
                     }
-                    <form asp-action="Reddet" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Randevu reddedilsin mi?')">
+                    <form asp-action="Reddet" asp-route-id="@Model.Id" method="post" data-onay="Randevu reddedilsin mi?">
                         <button type="submit" class="btn btn-outline-danger">Reddet</button>
                     </form>
                 </div>
@@ -133,7 +133,7 @@
     }
     @if (iptalEdilebilir)
     {
-        <form asp-action="Iptal" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Randevu iptal edilsin mi?')">
+        <form asp-action="Iptal" asp-route-id="@Model.Id" method="post" data-onay="Randevu iptal edilsin mi?">
             <button type="submit" class="btn btn-outline-danger">İptal Et</button>
         </form>
     }

@@ -1,0 +1,24 @@
+@* Hayvanın fotoğrafı; yoksa türüne göre simge. Model: (hayvan, ek sınıf) *@
+@model (VetKlinik.Models.Entities.EvcilHayvan Hayvan, string Sinif)
+@{
+    var simge = Model.Hayvan.Tur.Trim().ToLower(new System.Globalization.CultureInfo("tr-TR")) switch
+    {
+        "kedi" => "🐱",
+        "köpek" => "🐶",
+        "kuş" => "🐦",
+        "tavşan" => "🐰",
+        "hamster" => "🐹",
+        "kaplumbağa" => "🐢",
+        "balık" => "🐟",
+        "at" => "🐴",
+        _ => "🐾"
+    };
+}
+@if (!string.IsNullOrEmpty(Model.Hayvan.FotografYolu))
+{
+    <img src="@Model.Hayvan.FotografYolu" alt="" class="portre @Model.Sinif" />
+}
+else
+{
+    <span class="portre @Model.Sinif" aria-hidden="true">@simge</span>
+}

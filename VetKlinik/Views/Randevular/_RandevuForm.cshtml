@@ -34,39 +34,38 @@
     <span asp-validation-for="HizmetId" class="text-danger"></span>
 </div>
 
-<div class="row">
-    <div class="col-md-6 mb-3">
-        <label asp-for="Tarih" class="form-label"></label>
-        <input asp-for="Tarih" type="date" class="form-control" id="Tarih"
-               min="@DateTime.Today.ToString("yyyy-MM-dd")"
-               max="@DateTime.Today.AddDays(VetKlinik.Services.RandevuServisi.IleriGunSiniri).ToString("yyyy-MM-dd")" />
-        <span asp-validation-for="Tarih" class="text-danger"></span>
-    </div>
-    <div class="col-md-6 mb-3">
-        <label asp-for="Saat" class="form-label"></label>
-        <input asp-for="Saat" type="time" class="form-control" id="Saat" step="300" />
-        <span asp-validation-for="Saat" class="text-danger"></span>
-    </div>
-</div>
-
 <div class="mb-3">
-    <label asp-for="VeterinerId" class="form-label"></label>
-    <select asp-for="VeterinerId" class="form-select" id="VeterinerId">
-        <option value="0">Seçiniz...</option>
-        @foreach (var h in Model.HekimSecenekleri)
-        {
-            <option value="@h.Id" data-hizmetler="@string.Join(",", h.HizmetIdleri)" selected="@(h.Id == Model.VeterinerId)">@h.AdSoyad</option>
-        }
-    </select>
-    <span asp-validation-for="VeterinerId" class="text-danger"></span>
-    <div class="form-text">Yalnızca seçilen hizmeti veren hekimler listelenir.</div>
+    <label asp-for="Tarih" class="form-label"></label>
+    <input asp-for="Tarih" type="date" class="form-control" id="Tarih"
+           min="@DateTime.Today.ToString("yyyy-MM-dd")"
+           max="@DateTime.Today.AddDays(VetKlinik.Services.RandevuServisi.IleriGunSiniri).ToString("yyyy-MM-dd")" />
+    <span asp-validation-for="Tarih" class="text-danger"></span>
 </div>
 
 <div class="card mb-3">
     <div class="card-body">
-        <h2 class="h6">Uygun Saatler</h2>
-        <p class="text-muted small mb-2">Hizmet ve tarih seçince boş saatler listelenir; bir saate tıklayınca hekim ve saat forma yazılır.</p>
-        <div id="uygunSaatler" class="small text-muted">Hizmet ve tarih seçiniz.</div>
+        <h2 class="h6">Uygun saatler</h2>
+        <p class="text-muted small mb-2">Bir saate tıklayın; hekim ve saat aşağıya yazılır.</p>
+        <div id="uygunSaatler" class="small text-muted" aria-live="polite">Hizmet ve tarih seçiniz.</div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-5 mb-3">
+        <label asp-for="Saat" class="form-label"></label>
+        <input asp-for="Saat" type="time" class="form-control" id="Saat" step="300" />
+        <span asp-validation-for="Saat" class="text-danger"></span>
+    </div>
+    <div class="col-md-7 mb-3">
+        <label asp-for="VeterinerId" class="form-label"></label>
+        <select asp-for="VeterinerId" class="form-select" id="VeterinerId">
+            <option value="0">Seçiniz...</option>
+            @foreach (var h in Model.HekimSecenekleri)
+            {
+                <option value="@h.Id" data-hizmetler="@string.Join(",", h.HizmetIdleri)" selected="@(h.Id == Model.VeterinerId)">@h.AdSoyad</option>
+            }
+        </select>
+        <span asp-validation-for="VeterinerId" class="text-danger"></span>
     </div>
 </div>
 

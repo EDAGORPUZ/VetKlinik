@@ -22,10 +22,11 @@
 
 @if (!Model.Any())
 {
-    <p class="text-muted">Henüz tanımlı hizmet yok.</p>
+    <p class="bos-durum">Henüz tanımlı hizmet yok.</p>
 }
 else
 {
+    <div class="tablo table-responsive">
     <table class="table table-hover align-middle">
         <thead>
             <tr>
@@ -40,10 +41,10 @@ else
             @foreach (var h in Model)
             {
                 <tr>
-                    <td>@h.Ad</td>
+                    <td class="fw-semibold">@h.Ad</td>
                     <td class="text-muted">@h.Aciklama</td>
-                    <td class="text-end">@h.SureDakika dk</td>
-                    <td class="text-end">@h.Ucret.ToString("N2") ₺</td>
+                    <td class="text-end text-nowrap">@h.SureDakika dk</td>
+                    <td class="text-end">@h.Ucret.ToString("0.##") TL</td>
                     <td class="text-end text-nowrap">
                         <a asp-action="Details" asp-route-id="@h.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
                         @if (User.IsInRole("Admin"))
@@ -56,4 +57,5 @@ else
             }
         </tbody>
     </table>
+    </div>
 }

@@ -52,6 +52,7 @@
         }
         else
         {
+            <div class="tablo table-responsive">
             <table class="table table-sm align-middle">
                 <thead>
                     <tr>
@@ -71,7 +72,7 @@
                             <td class="small">@a.OlusturulmaTarihi.ToString("dd.MM.yyyy HH:mm")</td>
                             <td class="small">@(a.SonKullanimTarihi?.ToString("dd.MM.yyyy HH:mm") ?? "-")</td>
                             <td class="text-end">
-                                <form asp-action="Sil" asp-route-id="@a.Id" method="post" onsubmit="return confirm('Anahtar iptal edilsin mi?')">
+                                <form asp-action="Sil" asp-route-id="@a.Id" method="post" data-onay="Anahtar iptal edilsin mi?">
                                     <button type="submit" class="btn btn-sm btn-outline-danger">İptal Et</button>
                                 </form>
                             </td>
@@ -79,6 +80,7 @@
                     }
                 </tbody>
             </table>
+            </div>
 
             <p class="small text-muted mb-1">Başka bir asistan için ayrı anahtar oluşturabilirsiniz; birini iptal etmek diğerlerini etkilemez.</p>
             <form asp-action="Olustur" method="post" class="d-flex gap-2" style="max-width: 420px">

@@ -1,4 +1,13 @@
-﻿<!DOCTYPE html>
+@{
+    var denetleyici = ViewContext.RouteData.Values["controller"]?.ToString();
+    var girisli = User.Identity?.IsAuthenticated == true;
+    var uye = User.IsInRole(Roller.Uye);
+    var klinikSayfasi = denetleyici is "Hizmetler" or "Veterinerler" or "CalismaSaatleri";
+
+    // Bulunulan bölümün menü bağlantısı seçili görünür.
+    string Sinif(string ad) => denetleyici == ad ? "nav-link active" : "nav-link";
+}
+<!DOCTYPE html>
 <html lang="tr">
 <head>
     <meta charset="utf-8" />
@@ -7,51 +16,50 @@
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/VetKlinik.styles.css" asp-append-version="true" />
 </head>
 <body>
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">VetKlinik</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+        <nav class="navbar navbar-expand-lg ust-menu" aria-label="Ana menü">
+            <div class="container">
+                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
+                    <span class="marka-isaret">
+                        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                            <ellipse cx="5" cy="11" rx="2.1" ry="2.8" /><ellipse cx="9.4" cy="6" rx="2.2" ry="3" />
+                            <ellipse cx="14.6" cy="6" rx="2.2" ry="3" /><ellipse cx="19" cy="11" rx="2.1" ry="2.8" />
+                            <path d="M12 11c-3 0-6 3.6-6 6.6 0 2 1.4 2.9 3 2.9 1.2 0 1.9-.5 3-.5s1.8.5 3 .5c1.6 0 3-.9 3-2.9 0-3-3-6.6-6-6.6z" />
+                        </svg>
+                    </span>
+                    VetKlinik
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#anaMenu"
+                        aria-controls="anaMenu" aria-expanded="false" aria-label="Menüyü aç veya kapat">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Hizmetler" asp-action="Index">Hizmetler</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Veterinerler" asp-action="Index">Veterinerler</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="CalismaSaatleri" asp-action="Index">Çalışma Saatleri</a>
-                        </li>
-                        @if (User.Identity?.IsAuthenticated == true)
+                <div class="collapse navbar-collapse" id="anaMenu">
+                    <ul class="navbar-nav me-auto gap-lg-1">
+                        @if (girisli)
                         {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="EvcilHayvanlar" asp-action="Index">@(User.IsInRole(Roller.Uye) ? "Hayvanlarım" : "Evcil Hayvanlar")</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="AsiKayitlari" asp-action="Index">Aşı Takvimi</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="Randevular" asp-action="Index">@(User.IsInRole(Roller.Uye) ? "Randevularım" : "Randevular")</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-area="" asp-controller="McpErisim" asp-action="Index">Asistan (MCP)</a>
-                            </li>
-                            @if (User.IsInRole(Roller.Admin))
+                            if (User.IsInRole(Roller.Admin))
                             {
-                                <li class="nav-item">
-                                    <a class="nav-link text-dark fw-semibold" asp-area="" asp-controller="Admin" asp-action="Index">Admin Paneli</a>
-                                </li>
+                                <li class="nav-item"><a class="@Sinif("Admin")" asp-area="" asp-controller="Admin" asp-action="Index">Admin Paneli</a></li>
                             }
+                            <li class="nav-item"><a class="@Sinif("EvcilHayvanlar")" asp-area="" asp-controller="EvcilHayvanlar" asp-action="Index">@(uye ? "Hayvanlarım" : "Evcil Hayvanlar")</a></li>
+                            <li class="nav-item"><a class="@Sinif("Randevular")" asp-area="" asp-controller="Randevular" asp-action="Index">@(uye ? "Randevularım" : "Randevular")</a></li>
+                            <li class="nav-item"><a class="@Sinif("AsiKayitlari")" asp-area="" asp-controller="AsiKayitlari" asp-action="Index">Aşı Takvimi</a></li>
+                            <li class="nav-item dropdown">
+                                <button type="button" class="nav-link dropdown-toggle @(klinikSayfasi ? "active" : "")" data-bs-toggle="dropdown" aria-expanded="false">Klinik</button>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="Hizmetler" asp-action="Index">Hizmetler</a></li>
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="Veterinerler" asp-action="Index">Veterinerler</a></li>
+                                    <li><a class="dropdown-item" asp-area="" asp-controller="CalismaSaatleri" asp-action="Index">Çalışma Saatleri</a></li>
+                                </ul>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item"><a class="@Sinif("Hizmetler")" asp-area="" asp-controller="Hizmetler" asp-action="Index">Hizmetler</a></li>
+                            <li class="nav-item"><a class="@Sinif("Veterinerler")" asp-area="" asp-controller="Veterinerler" asp-action="Index">Veterinerler</a></li>
+                            <li class="nav-item"><a class="@Sinif("CalismaSaatleri")" asp-area="" asp-controller="CalismaSaatleri" asp-action="Index">Çalışma Saatleri</a></li>
                         }
                     </ul>
                     <partial name="_LoginPartial" />
@@ -59,19 +67,36 @@
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - VetKlinik Veteriner Kliniği ·
-            <a asp-area="" asp-controller="CalismaSaatleri" asp-action="Index">Çalışma Saatleri</a> ·
-            <a asp-area="" asp-controller="Home" asp-action="Privacy">Gizlilik</a>
+    <main role="main" class="container">
+        @RenderBody()
+    </main>
+
+    <footer class="alt-bilgi-cubugu small">
+        <div class="container d-flex flex-wrap justify-content-between gap-2">
+            <span>&copy; 2026 VetKlinik Veteriner Kliniği</span>
+            <span class="d-flex gap-3">
+                <a asp-area="" asp-controller="CalismaSaatleri" asp-action="Index">Çalışma Saatleri</a>
+                <a asp-area="" asp-controller="Home" asp-action="Privacy">Gizlilik</a>
+            </span>
         </div>
     </footer>
+
+    @* data-onay özelliği olan formların onay penceresi (site.js) *@
+    <div class="modal fade" id="onayPenceresi" tabindex="-1" aria-labelledby="onayMetni" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content">
+                <div class="modal-body">
+                    <p id="onayMetni" class="fw-semibold mb-3"></p>
+                    <div class="d-flex justify-content-end gap-2">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Vazgeç</button>
+                        <button type="button" class="btn btn-danger" id="onayEvet">Evet</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

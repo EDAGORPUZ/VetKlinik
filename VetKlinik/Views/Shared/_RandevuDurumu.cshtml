@@ -6,11 +6,11 @@
 @{
     var sinif = Model switch
     {
-        RandevuDurumu.Bekliyor => "bg-warning text-dark",
-        RandevuDurumu.Onaylandi => "bg-success",
-        RandevuDurumu.Reddedildi => "bg-danger",
-        RandevuDurumu.Tamamlandi => "bg-primary",
-        _ => "bg-secondary"
+        RandevuDurumu.Bekliyor => "durum-bekliyor",
+        RandevuDurumu.Onaylandi => "durum-olumlu",
+        RandevuDurumu.Reddedildi => "durum-olumsuz",
+        RandevuDurumu.Tamamlandi => "durum-tamam",
+        _ => "durum-notr"
     };
 }
-<span class="badge @sinif">@RandevuServisi.DurumAdi(Model)</span>
+<span class="badge durum @sinif">@RandevuServisi.DurumAdi(Model)</span>

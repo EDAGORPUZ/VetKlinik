@@ -110,7 +110,8 @@ public static class OrnekVeriTohumlayici
                 Ucret = hizmet.Ucret,
                 Durum = durum,
                 MuayeneNotu = not,
-                OlusturulmaTarihi = zaman.AddDays(-4).Date.AddHours(20)
+                // Geçmiş randevular 4 gün önce, gelecektekiler dün alınmış görünür (oluşturulma tarihi gelecekte olamaz).
+                OlusturulmaTarihi = (zaman.AddDays(-4) < DateTime.Today ? zaman.AddDays(-4) : DateTime.Today.AddDays(-1)).Date.AddHours(20)
             });
         }
 

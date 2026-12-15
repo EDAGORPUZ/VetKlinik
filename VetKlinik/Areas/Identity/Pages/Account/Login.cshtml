@@ -5,7 +5,8 @@
 }
 
 <div class="row justify-content-center">
-    <div class="col-md-6 col-lg-5">
+    <div class="col-md-8 col-lg-5">
+        <div class="hesap-karti">
         <h1 class="h3 mb-3">@ViewData["Title"]</h1>
 
         <form method="post" asp-route-returnUrl="@Model.ReturnUrl">
@@ -54,6 +55,7 @@
             Hesabınız yok mu?
             <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl">Üye olun</a>
         </p>
+        </div>
     </div>
 </div>
 
