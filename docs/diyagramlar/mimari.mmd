@@ -1,0 +1,9 @@
+flowchart LR
+    K[Tarayıcı] --> MVC[MVC sayfaları]
+    I[API istemcisi] --> API[REST API]
+    A[Yapay zekâ asistanı] --> MCP[MCP araçları]
+    MVC --> S[Servis katmanı]
+    API --> S
+    MCP --> S
+    S --> EF[Entity Framework Core]
+    EF --> DB[(SQLite)]

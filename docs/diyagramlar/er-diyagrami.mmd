@@ -1,0 +1,87 @@
+erDiagram
+    CALISMA_SAATI {
+        int Id PK
+        int Gun UK
+        bool Acik
+        time AcilisSaati
+        time KapanisSaati
+    }
+    KULLANICI ||--o{ EVCIL_HAYVAN : "sahibidir"
+    KULLANICI |o--o| VETERINER : "giriş hesabı"
+    KULLANICI ||--o{ MCP_ANAHTARI : "oluşturur"
+    EVCIL_HAYVAN ||--o{ ASI_KAYDI : "aşıları"
+    EVCIL_HAYVAN ||--o{ RANDEVU : "randevuları"
+    VETERINER ||--o{ RANDEVU : "bakar"
+    HIZMET ||--o{ RANDEVU : "konusudur"
+    VETERINER ||--o{ MUSAITLIK_SAATI : "çalışır"
+    VETERINER }o--o{ UZMANLIK : "uzmanlıkları"
+    VETERINER }o--o{ HIZMET : "verebildikleri"
+
+    KULLANICI {
+        string Id PK
+        string Email
+        string PasswordHash
+    }
+    EVCIL_HAYVAN {
+        int Id PK
+        string SahipId FK
+        string Ad
+        string Tur
+        string Irk
+        date DogumTarihi
+        double Kilo
+        string FotografYolu
+    }
+    ASI_KAYDI {
+        int Id PK
+        int EvcilHayvanId FK
+        string AsiAdi
+        date YapildigiTarih
+        date SonrakiDozTarihi
+    }
+    VETERINER {
+        int Id PK
+        string KullaniciId FK
+        string Ad
+        string Soyad
+        string Telefon
+    }
+    UZMANLIK {
+        int Id PK
+        string Ad
+    }
+    HIZMET {
+        int Id PK
+        string Ad
+        string Aciklama
+        int SureDakika
+        double Ucret
+    }
+    MUSAITLIK_SAATI {
+        int Id PK
+        int VeterinerId FK
+        int Gun
+        time BaslangicSaati
+        time BitisSaati
+    }
+    RANDEVU {
+        int Id PK
+        int EvcilHayvanId FK
+        int VeterinerId FK
+        int HizmetId FK
+        datetime BaslangicZamani
+        int SureDakika
+        double Ucret
+        int Durum
+        string MuayeneNotu
+        datetime OlusturulmaTarihi
+    }
+    MCP_ANAHTARI {
+        int Id PK
+        string KullaniciId FK
+        string Ad
+        string AnahtarOzeti UK
+        string OnEk
+        datetime OlusturulmaTarihi
+        datetime SonKullanimTarihi
+    }

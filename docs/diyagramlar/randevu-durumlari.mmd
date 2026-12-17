@@ -1,0 +1,7 @@
+stateDiagram-v2
+    [*] --> Bekliyor
+    Bekliyor --> Onaylandı: hekim veya admin
+    Bekliyor --> Reddedildi: hekim veya admin
+    Bekliyor --> İptalEdildi: hayvan sahibi veya admin
+    Onaylandı --> İptalEdildi: hayvan sahibi veya admin
+    Onaylandı --> Tamamlandı: saati gelince, muayene notuyla

@@ -53,17 +53,7 @@ Bu hesaplar, uygulama yerelde çalışırken giriş sayfasındaki **Hızlı giri
 
 ## Mimari
 
-```mermaid
-flowchart LR
-    K[Tarayıcı] --> MVC[MVC sayfaları]
-    I[API istemcisi] --> API[REST API]
-    A[Yapay zekâ asistanı] --> MCP[MCP araçları]
-    MVC --> S[Servis katmanı]
-    API --> S
-    MCP --> S
-    S --> EF[Entity Framework Core]
-    EF --> DB[(SQLite)]
-```
+![Mimari: sayfalar, API ve MCP aynı servis katmanını kullanır](docs/diyagramlar/mimari.png)
 
 Randevu, yetki ve rapor kuralları `Services` klasöründedir. Sayfalar, API ve MCP araçları aynı servisleri çağırır, böylece bir kural değiştiğinde tek yerde değişir.
 
@@ -77,95 +67,7 @@ Randevu, yetki ve rapor kuralları `Services` klasöründedir. Sayfalar, API ve 
 
 ## Veritabanı modeli
 
-```mermaid
-erDiagram
-    KULLANICI ||--o{ EVCIL_HAYVAN : "sahibidir"
-    KULLANICI |o--o| VETERINER : "giriş hesabı"
-    KULLANICI ||--o{ MCP_ANAHTARI : "oluşturur"
-    EVCIL_HAYVAN ||--o{ ASI_KAYDI : "aşıları"
-    EVCIL_HAYVAN ||--o{ RANDEVU : "randevuları"
-    VETERINER ||--o{ RANDEVU : "bakar"
-    HIZMET ||--o{ RANDEVU : "konusudur"
-    VETERINER ||--o{ MUSAITLIK_SAATI : "çalışır"
-    VETERINER }o--o{ UZMANLIK : "uzmanlıkları"
-    VETERINER }o--o{ HIZMET : "verebildikleri"
-
-    KULLANICI {
-        string Id PK
-        string Email
-        string PasswordHash
-    }
-    EVCIL_HAYVAN {
-        int Id PK
-        string SahipId FK
-        string Ad
-        string Tur
-        string Irk
-        date DogumTarihi
-        double Kilo
-        string FotografYolu
-    }
-    ASI_KAYDI {
-        int Id PK
-        int EvcilHayvanId FK
-        string AsiAdi
-        date YapildigiTarih
-        date SonrakiDozTarihi
-    }
-    VETERINER {
-        int Id PK
-        string KullaniciId FK
-        string Ad
-        string Soyad
-        string Telefon
-    }
-    UZMANLIK {
-        int Id PK
-        string Ad
-    }
-    HIZMET {
-        int Id PK
-        string Ad
-        string Aciklama
-        int SureDakika
-        double Ucret
-    }
-    MUSAITLIK_SAATI {
-        int Id PK
-        int VeterinerId FK
-        int Gun
-        time BaslangicSaati
-        time BitisSaati
-    }
-    RANDEVU {
-        int Id PK
-        int EvcilHayvanId FK
-        int VeterinerId FK
-        int HizmetId FK
-        datetime BaslangicZamani
-        int SureDakika
-        double Ucret
-        int Durum
-        string MuayeneNotu
-        datetime OlusturulmaTarihi
-    }
-    CALISMA_SAATI {
-        int Id PK
-        int Gun UK
-        bool Acik
-        time AcilisSaati
-        time KapanisSaati
-    }
-    MCP_ANAHTARI {
-        int Id PK
-        string KullaniciId FK
-        string Ad
-        string AnahtarOzeti UK
-        string OnEk
-        datetime OlusturulmaTarihi
-        datetime SonKullanimTarihi
-    }
-```
+![ER diyagramı](docs/diyagramlar/er-diyagrami.png)
 
 - **Kullanıcı ve roller** ASP.NET Core Identity tablolarında tutulur (`AspNetUsers`, `AspNetRoles`).
 - **Veteriner ile uzmanlık ve veteriner ile hizmet** arasında çoka-çok ilişki vardır. Ara tablolar `VeterinerUzmanliklari` ve `VeterinerHizmetleri`'dir.
@@ -205,15 +107,7 @@ Randevu **Bekliyor** durumunda oluşur. Şu koşullardan biri sağlanmazsa kayde
 
 Çakışma kuralı: `mevcut.Baslangic < yeni.Bitis && yeni.Baslangic < mevcut.Bitis`. Örneğin 10:00-10:30 doluysa 10:15 çakışır, 10:30 çakışmaz.
 
-```mermaid
-stateDiagram-v2
-    [*] --> Bekliyor
-    Bekliyor --> Onaylandı: hekim veya admin
-    Bekliyor --> Reddedildi: hekim veya admin
-    Bekliyor --> İptalEdildi: hayvan sahibi veya admin
-    Onaylandı --> İptalEdildi: hayvan sahibi veya admin
-    Onaylandı --> Tamamlandı: saati gelince, muayene notuyla
-```
+![Randevu durumları](docs/diyagramlar/randevu-durumlari.png)
 
 Formlarda doğrulama iki tarafta yapılır: tarayıcıda jQuery Validation, sunucuda Data Annotations ve servis kuralları.
 
