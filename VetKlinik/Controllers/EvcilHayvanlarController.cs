@@ -74,6 +74,12 @@ public class EvcilHayvanlarController(
             .OrderByDescending(r => r.BaslangicZamani)
             .ToListAsync();
 
+        // Hekim başka hekimin notunu geçmişte okur ama randevu sayfasını açamaz; ona bağlantı verilmez.
+        ViewBag.AcilabilirRandevular = (await erisim.GorulebilenRandevular(await Yapan())
+            .Where(r => r.EvcilHayvanId == hayvan.Id)
+            .Select(r => r.Id)
+            .ToListAsync()).ToHashSet();
+
         ViewBag.Degistirebilir = await DegistirebilirMi(hayvan);
         return View(hayvan);
     }

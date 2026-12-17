@@ -30,6 +30,27 @@ public static class AsiTakvimi
             .Select(a => a.Id)
             .ToHashSet();
 
+    /// <summary>
+    /// Aynı kuralın veritabanı sorgusu hâli: her hayvan ve aşı adı için yalnızca en son yapılan doz.
+    /// Aşı Takvimi sayfası ve admin panelindeki sayaç bunu kullanır.
+    /// </summary>
+    public static IQueryable<AsiKaydi> SonDozlar(IQueryable<AsiKaydi> kayitlar, IQueryable<AsiKaydi> tumKayitlar) =>
+        kayitlar.Where(a => !tumKayitlar.Any(b =>
+            b.EvcilHayvanId == a.EvcilHayvanId &&
+            b.AsiAdi == a.AsiAdi &&
+            (b.YapildigiTarih > a.YapildigiTarih || (b.YapildigiTarih == a.YapildigiTarih && b.Id > a.Id))));
+
+    /// <summary>Sonraki doz tarihi geçmiş kayıtlar.</summary>
+    public static IQueryable<AsiKaydi> Gecikenler(IQueryable<AsiKaydi> kayitlar, IQueryable<AsiKaydi> tumKayitlar, DateOnly bugun) =>
+        SonDozlar(kayitlar, tumKayitlar).Where(a => a.SonrakiDozTarihi < bugun);
+
+    /// <summary>Sonraki dozu önümüzdeki <see cref="YaklasanGunSayisi"/> gün içinde olan kayıtlar.</summary>
+    public static IQueryable<AsiKaydi> Yaklasanlar(IQueryable<AsiKaydi> kayitlar, IQueryable<AsiKaydi> tumKayitlar, DateOnly bugun)
+    {
+        var sinir = bugun.AddDays(YaklasanGunSayisi);
+        return SonDozlar(kayitlar, tumKayitlar).Where(a => a.SonrakiDozTarihi >= bugun && a.SonrakiDozTarihi <= sinir);
+    }
+
     public static AsiDozDurumu Durum(AsiKaydi kayit, DateOnly bugun, bool yenisiYapildi)
     {
         if (kayit.SonrakiDozTarihi is not { } sonraki) return AsiDozDurumu.Yok;

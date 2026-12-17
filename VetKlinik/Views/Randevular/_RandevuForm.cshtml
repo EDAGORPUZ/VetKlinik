@@ -95,7 +95,11 @@
             kutu.textContent = metin;
         }
 
+        // Hizmet ve tarih art arda değişirse önceki isteğin geç gelen cevabı yok sayılır.
+        let sonIstek = 0;
+
         async function saatleriGetir() {
+            const istek = ++sonIstek;
             if (hizmet.value === '0' || !tarih.value) { yaz('Hizmet ve tarih seçiniz.'); return; }
             yaz('Yükleniyor...');
             const adres = `/Randevular/UygunSaatler?hizmetId=${hizmet.value}&tarih=${tarih.value}` +
@@ -103,6 +107,7 @@
             try {
                 const yanit = await fetch(adres);
                 const veri = await yanit.json();
+                if (istek !== sonIstek) return;
                 if (!yanit.ok) { yaz(veri.hata ?? 'Uygun saatler alınamadı.', 'text-danger'); return; }
                 if (veri.length === 0) { yaz('Bu tarihte seçilen hizmet için boş saat yok. Başka bir gün deneyin.', 'text-danger'); return; }
 
@@ -131,7 +136,7 @@
                     kutu.append(satir);
                 }
             } catch {
-                yaz('Uygun saatler alınamadı.', 'text-danger');
+                if (istek === sonIstek) yaz('Uygun saatler alınamadı.', 'text-danger');
             }
         }
 

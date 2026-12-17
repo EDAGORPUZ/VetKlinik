@@ -49,7 +49,7 @@ public class AdminController(
             BugunkuRandevuSayisi = await context.Randevular.CountAsync(r =>
                 r.BaslangicZamani >= bugunBas && r.BaslangicZamani < yarinBas && GecerliDurumlar.Contains(r.Durum)),
             OnayBekleyenSayisi = await context.Randevular.CountAsync(r => r.Durum == RandevuDurumu.Bekliyor),
-            GecikmisAsiSayisi = await GecikmisAsiSayisi(bugun),
+            GecikmisAsiSayisi = await AsiTakvimi.Gecikenler(context.AsiKayitlari, context.AsiKayitlari, bugun).CountAsync(),
             RaporBaslangic = ilk,
             RaporBitis = son
         };
@@ -68,17 +68,6 @@ public class AdminController(
 
         return View(model);
     }
-
-    /// <summary>
-    /// Sonraki doz tarihi geçmiş ve o aşının daha yeni bir dozu yapılmamış kayıtların sayısı
-    /// (Aşı Takvimi sayfasındaki "Gecikmiş" sekmesiyle aynı kural).
-    /// </summary>
-    private Task<int> GecikmisAsiSayisi(DateOnly bugun) =>
-        context.AsiKayitlari.CountAsync(a =>
-            a.SonrakiDozTarihi < bugun &&
-            !context.AsiKayitlari.Any(b =>
-                b.EvcilHayvanId == a.EvcilHayvanId && b.AsiAdi == a.AsiAdi &&
-                (b.YapildigiTarih > a.YapildigiTarih || (b.YapildigiTarih == a.YapildigiTarih && b.Id > a.Id))));
 
     // GET: Admin/Kullanicilar?arama=ornek
     public async Task<IActionResult> Kullanicilar(string? arama)

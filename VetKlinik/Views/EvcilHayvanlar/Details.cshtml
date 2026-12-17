@@ -5,6 +5,7 @@
     var bugun = DateOnly.FromDateTime(DateTime.Today);
     var asiYonetebilir = User.IsInRole(Roller.Admin) || User.IsInRole(Roller.Veteriner);
     var muayeneler = (List<VetKlinik.Models.Entities.Randevu>)ViewBag.Muayeneler;
+    var acilabilirRandevular = (HashSet<int>)ViewBag.AcilabilirRandevular;
 }
 
 @if (TempData["Mesaj"] is string mesaj)
@@ -103,13 +104,20 @@ else
     <div class="list-group mb-3">
         @foreach (var m in muayeneler)
         {
-            <a asp-controller="Randevular" asp-action="Details" asp-route-id="@m.Id" class="list-group-item list-group-item-action">
+            <div class="list-group-item">
                 <div class="d-flex justify-content-between">
-                    <span class="fw-semibold">@m.Hizmet?.Ad - @m.Veteriner?.AdSoyad</span>
+                    @if (acilabilirRandevular.Contains(m.Id))
+                    {
+                        <a asp-controller="Randevular" asp-action="Details" asp-route-id="@m.Id" class="fw-semibold">@m.Hizmet?.Ad - @m.Veteriner?.AdSoyad</a>
+                    }
+                    else
+                    {
+                        <span class="fw-semibold">@m.Hizmet?.Ad - @m.Veteriner?.AdSoyad</span>
+                    }
                     <span class="text-muted small">@m.BaslangicZamani.ToString("dd.MM.yyyy HH:mm")</span>
                 </div>
                 <div class="small @(string.IsNullOrWhiteSpace(m.MuayeneNotu) ? "text-muted" : "")" style="white-space: pre-line">@(string.IsNullOrWhiteSpace(m.MuayeneNotu) ? "Not girilmemiş." : m.MuayeneNotu)</div>
-            </a>
+            </div>
         }
     </div>
 }

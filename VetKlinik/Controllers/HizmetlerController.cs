@@ -140,9 +140,12 @@ public class HizmetlerController(ApplicationDbContext context) : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    private Task<bool> AyniIsimdeHizmetVarMi(string ad, int? haricId)
+    private async Task<bool> AyniIsimdeHizmetVarMi(string? ad, int? haricId)
     {
+        // Formda boş bırakılan ad null gelir; "zorunludur" mesajını modeldeki [Required] verir.
+        if (string.IsNullOrWhiteSpace(ad)) return false;
+
         var aranan = ad.Trim().ToLower();
-        return context.Hizmetler.AnyAsync(h => h.Ad.ToLower() == aranan && h.Id != haricId);
+        return await context.Hizmetler.AnyAsync(h => h.Ad.ToLower() == aranan && h.Id != haricId);
     }
 }

@@ -8,7 +8,6 @@ namespace VetKlinik.Controllers.Api;
 /// 400 (kural/doğrulama hatası), 404 (kayıt yok veya kullanıcının değil), 401/403 (oturum/yetki).
 /// </summary>
 [ApiController]
-[Produces("application/json")]
 public abstract class ApiTemelController : ControllerBase
 {
     protected ObjectResult Bulunamadi(string mesaj) =>

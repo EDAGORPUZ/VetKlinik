@@ -49,15 +49,11 @@ public class AsiKayitlariController(
             sorgu = sorgu.Where(a => a.EvcilHayvanId == hayvanId);
         }
 
-        var bugun = Bugun;
-        var sinir = bugun.AddDays(AsiTakvimi.YaklasanGunSayisi);
-
-        // Aynı aşının sonradan yeni dozu girildiyse eski kaydın "sonraki doz" tarihi artık takip edilmez.
-        // Bu yüzden yaklaşan/gecikmiş filtrelerinde yalnızca her hayvan + aşı adının en son kaydına bakılır.
+        // Aynı aşının sonradan yeni dozu girildiyse eski kaydın "sonraki doz" tarihi takip edilmez (kural: AsiTakvimi).
         sorgu = durum switch
         {
-            "yaklasan" => SonKayitlar(sorgu).Where(a => a.SonrakiDozTarihi >= bugun && a.SonrakiDozTarihi <= sinir),
-            "gecikmis" => SonKayitlar(sorgu).Where(a => a.SonrakiDozTarihi < bugun),
+            "yaklasan" => AsiTakvimi.Yaklasanlar(sorgu, context.AsiKayitlari, Bugun),
+            "gecikmis" => AsiTakvimi.Gecikenler(sorgu, context.AsiKayitlari, Bugun),
             _ => sorgu
         };
 
@@ -70,13 +66,6 @@ public class AsiKayitlariController(
         ViewBag.Hayvanlar = await (await GorulebilenHayvanlar()).AsNoTracking().OrderBy(e => e.Ad).ToListAsync();
         return View(kayitlar);
     }
-
-    /// <summary>Her hayvan ve aşı adı için yalnızca en son yapılan dozu bırakır.</summary>
-    private IQueryable<AsiKaydi> SonKayitlar(IQueryable<AsiKaydi> sorgu) =>
-        sorgu.Where(a => !context.AsiKayitlari.Any(b =>
-            b.EvcilHayvanId == a.EvcilHayvanId &&
-            b.AsiAdi == a.AsiAdi &&
-            (b.YapildigiTarih > a.YapildigiTarih || (b.YapildigiTarih == a.YapildigiTarih && b.Id > a.Id))));
 
     // GET: AsiKayitlari/Create?hayvanId=3
     [Authorize(Roles = YonetimRolleri)]
